@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriVision · Deep Learning Food Analysis</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --surface: #1e1e2a;
+  --surface2: #252533;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f8;
+  --text2: #9090a8;
+  --text3: #5a5a70;
+  --green: #00e5a0;
+  --green2: #00b87a;
+  --green-dim: rgba(0,229,160,0.12);
+  --purple: #7c6fff;
+  --purple-dim: rgba(124,111,255,0.12);
+  --amber: #ffb347;
+  --amber-dim: rgba(255,179,71,0.12);
+  --coral: #ff6b6b;
+  --coral-dim: rgba(255,107,107,0.12);
+  --blue: #4fc3f7;
+  --blue-dim: rgba(79,195,247,0.12);
+  --pink: #f06292;
+  --pink-dim: rgba(240,98,146,0.12);
+  --r: 10px;
+  --r2: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', system-ui;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+
+/* ══ HEADER ══ */
+.header {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(10,10,15,0.95);
+  backdrop-filter: blur(20px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-sub { font-size: 10px; color: var(--text3); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; margin-top: -4px; }
+.header-badge { font-size: 9px; padding: 3px 8px; border-radius: 20px; background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); font-weight: 500; letter-spacing: 0.05em; }
+
+/* ══ NAV ══ */
+.nav {
+  display: flex;
+  gap: 2px;
+  padding: 0 20px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg2);
+}
+.nav::-webkit-scrollbar { display: none; }
+.nb {
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  outline: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nb:hover { color: var(--text2); background: rgba(255,255,255,0.03); }
+.nb.act { color: var(--green); border-bottom-color: var(--green); }
+.nb .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+
+/* ══ SECTIONS ══ */
+.sec { display: none; padding: 24px 20px; max-width: 900px; margin: 0 auto; }
+.sec.act { display: block; animation: fadeUp 0.35s ease forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ══ CARDS ══ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.card:hover { border-color: var(--border2); }
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 14px;
+}
+
+/* ══ HERO ══ */
+.hero-banner {
+  background: linear-gradient(135deg, var(--bg3) 0%, #1a1a2e 50%, #16213e 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 28px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-banner::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 40%;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(124,111,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -0.5px; margin-bottom: 8px; }
+.hero-title span { background: linear-gradient(135deg, var(--green), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-desc { font-size: 13px; color: var(--text2); max-width: 500px; margin-bottom: 16px; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 500; letter-spacing: 0.03em; }
+.b-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+.b-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(124,111,255,0.2); }
+.b-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,179,71,0.2); }
+.b-coral { background: var(--coral-dim); color: var(--coral); border: 1px solid rgba(255,107,107,0.2); }
+.b-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(79,195,247,0.2); }
+.b-pink { background: var(--pink-dim); color: var(--pink); border: 1px solid rgba(240,98,146,0.2); }
+
+/* ══ STATS ══ */
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; text-align: center; }
+.stat-n { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--green); }
+.stat-l { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* ══ PIPELINE FLOW ══ */
+.pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 14px 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.pipe-step {
+  flex: 1;
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+.pipe-node {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 8px;
+}
+.pipe-node:hover { transform: translateY(-3px) scale(1.08); }
+.pipe-label { font-size: 10px; font-weight: 500; color: var(--text2); }
+.pipe-sublabel { font-size: 9px; color: var(--text3); }
+.pipe-connector {
+  position: absolute;
+  top: 24px;
+  left: calc(50% + 24px);
+  width: calc(100% - 48px);
+  height: 2px;
+  display: flex;
+  align-items: center;
+}
+.pipe-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border2), var(--border));
+  position: relative;
+  overflow: hidden;
+}
+.pipe-line-active::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  animation: flowLine 1.2s ease-in-out infinite;
+}
+@keyframes flowLine { to { left: 100%; } }
+.pipe-arrow { color: var(--text3); font-size: 10px; }
+
+/* ══ FOOD GRID ══ */
+.food-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+@media(max-width:500px) { .food-grid { grid-template-columns: repeat(2,1fr); } }
+.food-card {
+  border-radius: var(--r);
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all 0.25s;
+  position: relative;
+  background: var(--surface);
+}
+.food-card:hover { border-color: var(--green); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,229,160,0.1); }
+.food-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px rgba(0,229,160,0.2); }
+.food-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.food-card-body { padding: 8px; }
+.food-card-name { font-size: 11px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.food-card-cal { font-size: 10px; color: var(--text3); }
+.food-score { position: absolute; top: 6px; right: 6px; font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 6px; }
+
+/* ══ DETECTION PANEL ══ */
+.det-hero {
+  border-radius: var(--r2);
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 14px;
+}
+.det-hero img { width: 100%; height: 220px; object-fit: cover; display: block; }
+.det-hero-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 16px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.8));
+}
+.det-hero-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: #fff; }
+.det-hero-sub { font-size: 12px; color: rgba(255,255,255,0.7); }
+
+/* ══ PIPELINE STAGES (inference) ══ */
+.stage-item {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  transition: all 0.4s;
+  background: var(--bg2);
+}
+.stage-item.running { border-color: rgba(0,229,160,0.3); background: rgba(0,229,160,0.03); }
+.stage-item.done { border-color: rgba(0,229,160,0.5); }
+.stage-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; }
+.stage-name { font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.stage-status { font-size: 10px; font-weight: 500; }
+.stage-progress { height: 3px; border-radius: 2px; background: var(--bg3); overflow: hidden; }
+.stage-bar { height: 100%; border-radius: 2px; transition: width 0.1s; }
+
+/* ══ BACKGROUND WORKING PANEL ══ */
+.bg-work {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text2);
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.5s ease, padding 0.3s;
+}
+.bg-work.open { max-height: 400px; padding: 12px; }
+.bg-work-title { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; }
+.code-line {
+  font-family: 'DM Mono', 'Fira Code', monospace;
+  font-size: 10px;
+  padding: 2px 0;
+  color: var(--text3);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: all 0.3s;
+  display: flex;
+  gap: 8px;
+}
+.code-line.show { opacity: 1; transform: translateX(0); }
+.code-line .kw { color: var(--purple); }
+.code-line .fn { color: var(--green); }
+.code-line .num { color: var(--amber); }
+.code-line .str { color: var(--coral); }
+.code-line .cmt { color: var(--text3); font-style: italic; }
+.mini-matrix { display: grid; gap: 1px; border-radius: 4px; overflow: hidden; }
+.matrix-cell { width: 10px; height: 10px; }
+
+/* ══ RESULTS ══ */
+.results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.result-big {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  text-align: center;
+}
+.result-big-n { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: var(--green); line-height: 1; }
+.result-big-l { font-size: 10px; color: var(--text3); margin-top: 4px; }
+.conf-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; }
+
+/* ══ MACRO RINGS ══ */
+.macros { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; }
+@media(max-width:450px) { .macros { grid-template-columns: repeat(3,1fr); } }
+.macro-item { text-align: center; }
+.macro-val { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+.macro-lbl { font-size: 9px; color: var(--text3); }
+.macro-unit { font-size: 9px; color: var(--text3); }
+
+/* ══ TOP5 BARS ══ */
+.top5-bar { margin: 5px 0; }
+.top5-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+.bar-bg { height: 6px; border-radius: 3px; background: var(--bg3); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+
+/* ══ PROGRESS ══ */
+.progress-wrap { height: 8px; border-radius: 4px; background: var(--bg3); overflow: hidden; margin: 6px 0; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+
+/* ══ CONTROLS ══ */
+.ctrl { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 12px; }
+.ctrl label { color: var(--text2); min-width: 110px; font-size: 11px; }
+.ctrl input[type=range] { flex: 1; accent-color: var(--green); }
+.ctrl span { min-width: 36px; text-align: right; font-size: 11px; font-weight: 600; color: var(--green); }
+.ctrl select {
+  flex: 1;
+  padding: 6px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+
+/* ══ TABS ══ */
+.tbar { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 14px; overflow-x: auto; }
+.tb {
+  padding: 8px 14px; font-size: 11px; cursor: pointer;
+  border-bottom: 2px solid transparent; color: var(--text3);
+  transition: all 0.2s; white-space: nowrap; font-weight: 500;
+  background: none; border-top: none; border-left: none; border-right: none;
+  outline: none; font-family: 'DM Sans', sans-serif;
+}
+.tb:hover { color: var(--text2); }
+.tb.act { color: var(--green); border-bottom-color: var(--green); }
+
+/* ══ ARCH LAYERS ══ */
+.arch-layer {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: var(--r);
+  border: 1px solid var(--border); margin: 6px 0;
+  cursor: pointer; transition: all 0.2s; background: var(--bg2);
+}
+.arch-layer:hover { border-color: var(--border2); background: var(--bg3); }
+.arch-layer.act-l { border-color: var(--green); background: rgba(0,229,160,0.05); }
+.al-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.al-title { font-size: 12px; font-weight: 500; }
+.al-desc { font-size: 10px; color: var(--text3); }
+.al-params { font-size: 10px; font-weight: 600; color: var(--purple); margin-left: auto; }
+
+/* ══ INFO BOX ══ */
+.ib { background: var(--bg3); border-left: 2px solid var(--green); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 12px; color: var(--text2); margin: 10px 0; }
+.ib-warn { border-left-color: var(--amber); }
+.ib-danger { border-left-color: var(--coral); }
+.ib-blue { border-left-color: var(--blue); }
+.ib-purple { border-left-color: var(--purple); }
+
+/* ══ CANVAS WRAPPERS ══ */
+.canvas-wrap { border-radius: var(--r); overflow: hidden; background: var(--bg3); }
+canvas { display: block; width: 100%; }
+
+/* ══ FEATURE MAPS ══ */
+.feat-map { display: inline-flex; flex-direction: column; gap: 1px; }
+.feat-cell { border-radius: 1px; }
+
+/* ══ LSTM SVG ══ */
+.lstm-svg-wrap { overflow-x: auto; }
+
+/* ══ HEALTH ══ */
+.bmi-scale { height: 10px; border-radius: 5px; background: linear-gradient(to right, #4fc3f7, #00e5a0, #ffb347, #ff6b6b, #c0392b); position: relative; }
+.bmi-ptr { position: absolute; top: -3px; width: 4px; height: 16px; background: #fff; border-radius: 2px; transform: translateX(-50%); transition: left 0.6s; box-shadow: 0 0 6px rgba(255,255,255,0.5); }
+
+/* ══ RECOMMENDATIONS ══ */
+.rec { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r); margin: 6px 0; background: var(--bg2); transition: all 0.2s; }
+.rec:hover { border-color: var(--border2); background: var(--bg3); }
+.rec-icon { font-size: 20px; flex-shrink: 0; }
+.rec-t { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+.rec-b { font-size: 11px; color: var(--text3); }
+
+/* ══ MEAL LOG ══ */
+.meal-log-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.meal-log-item:last-child { border: none; }
+.meal-log-img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.meal-log-name { font-size: 12px; font-weight: 500; }
+.meal-log-time { font-size: 10px; color: var(--text3); }
+.meal-log-cal { font-size: 13px; font-weight: 700; color: var(--green); margin-left: auto; }
+
+/* ══ BUTTONS ══ */
+.btn { padding: 10px 22px; background: var(--green); color: #000; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; letter-spacing: 0.02em; }
+.btn:hover { background: var(--green2); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,229,160,0.25); }
+.btn:active { transform: scale(0.98); }
+.btn-sm { padding: 7px 16px; font-size: 11px; }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); font-weight: 500; }
+.btn-ghost:hover { border-color: var(--border2); background: var(--surface); color: var(--text); box-shadow: none; }
+.btn-ghost:active { transform: scale(0.98); }
+
+/* ══ GRID ══ */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media(max-width:500px) { .g2,.g3 { grid-template-columns: 1fr; } }
+
+/* ══ MICRO TRACK ══ */
+.micro-row { margin: 7px 0; }
+.micro-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+.micro-bar { height: 5px; border-radius: 3px; background: var(--bg3); overflow: hidden; }
+.micro-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+
+/* ══ VAE CANVAS ══ */
+#vae-c { cursor: crosshair; }
+
+/* ══ SECTION HEADER ══ */
+.sec-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.sec-header-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.sec-header-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2; }
+.sec-header-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* ══ UAT CANVAS ══ */
+.uat-wrap { position: relative; }
+
+/* ══ ANIMATED DOTS ══ */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.blink { animation: blink 1.4s ease-in-out infinite; }
+.blink2 { animation: blink 1.4s ease-in-out 0.4s infinite; }
+.blink3 { animation: blink 1.4s ease-in-out 0.8s infinite; }
+
+/* ══ SPINNING LOADER ══ */
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader { width: 14px; height: 14px; border: 2px solid var(--bg3); border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+
+/* ══ GLOW EFFECT ══ */
+.glow-green { box-shadow: 0 0 20px rgba(0,229,160,0.2); }
+.glow-purple { box-shadow: 0 0 20px rgba(124,111,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="logo">NutriVision</div>
+    <div class="logo-sub">Deep Learning · Food-101</div>
+  </div>
+  <div class="header-badge">v2.0 · ResNet-50</div>
+  <div style="margin-left:auto;display:flex;gap:8px">
+    <span class="badge b-green" style="font-size:9px">101 classes</span>
+    <span class="badge b-purple" style="font-size:9px">101K images</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nb act" onclick="G('home')"><span class="dot"></span>Overview</button>
+  <button class="nb" onclick="G('detect')"><span class="dot"></span>Detect</button>
+  <button class="nb" onclick="G('health')"><span class="dot"></span>Health</button>
+  <button class="nb" onclick="G('mlp')"><span class="dot"></span>Feedforward</button>
+  <button class="nb" onclick="G('reg')"><span class="dot"></span>Regularization</button>
+  <button class="nb" onclick="G('cnn')"><span class="dot"></span>CNN</button>
+  <button class="nb" onclick="G('lstm')"><span class="dot"></span>RNN / LSTM</button>
+  <button class="nb" onclick="G('ae')"><span class="dot"></span>Autoencoder</button>
+</nav>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="s-home" class="sec act">
+  <div class="hero-banner">
+    <div class="hero-title">Food Intelligence<br><span>Powered by Deep Learning</span></div>
+    <div class="hero-desc">End-to-end neural pipeline: ResNet-50 CNN → MLP classifier → LSTM meal context → Variational Autoencoder. Built on the <strong style="color:var(--text)">Food-101</strong> dataset — 101 categories, 101,000 real images.</div>
+    <div class="badges">
+      <span class="badge b-green">ResNet-50 backbone</span>
+      <span class="badge b-purple">MLP + Backprop</span>
+      <span class="badge b-blue">L1/L2/Dropout</span>
+      <span class="badge b-coral">LSTM Context</span>
+      <span class="badge b-amber">Variational AE</span>
+      <span class="badge b-pink">Health Analytics</span>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n">101</div><div class="stat-l">Food categories</div></div>
+    <div class="stat"><div class="stat-n">101K</div><div class="stat-l">Training images</div></div>
+    <div class="stat"><div class="stat-n">~85%</div><div class="stat-l">Top-1 accuracy</div></div>
+    <div class="stat"><div class="stat-n">512d</div><div class="stat-l">Embedding size</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">End-to-End Inference Pipeline</div>
+    <div class="pipeline" id="home-pipeline"></div>
+    <div style="font-size:10px;color:var(--text3);margin-top:6px">Click any stage to explore the deep learning concept →</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Food-101 Dataset — Sample Images</div>
+    <div class="food-grid" id="home-grid"></div>
+    <div style="font-size:10px;color:var(--text3);margin-top:10px">Images from Food-101 dataset. Health score shown top-right. Click <strong style="color:var(--text)">Detect</strong> to run full inference.</div>
+  </div>
+</div>
+
+<!-- ══════════ DETECT ══════════ -->
+<div id="s-detect" class="sec">
+  <div class="sec-header">
+    <div class="sec-header-icon" style="background:var(--green-dim)">🔍</div>
+    <div>
+      <div class="sec-header-title">Food Detection</div>
+      <div class="sec-header-sub">Select a food image to run the full 5-stage deep learning pipeline</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Food-101 Dataset — Select an Image</div>
+    <div class="food-grid" id="detect-grid"></div>
+  </div>
+
+  <div id="det-panel" style="display:none">
+    <div class="det-hero">
+      <img id="det-hero-img" src="" alt="" loading="lazy">
+      <div class="det-hero-overlay">
+        <div class="det-hero-name" id="det-hero-name">—</div>
+        <div class="det-hero-sub" id="det-hero-sub">—</div>
+      </div>
+    </div>
+
+    <!-- PIPELINE STAGES WITH BACKGROUND WORKING -->
+    <div class="card">
+      <div class="card-title">Live Pipeline — Background Working</div>
+      <div id="det-stages"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card" id="results-card" style="display:none">
+      <div class="card-title">Prediction Results</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+        <img id="res-img" src="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--green)" alt="">
+        <div style="flex:1">
+          <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700" id="res-name">—</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px" id="res-meta">—</div>
+          <div style="display:flex;gap:6px;margin-top:6px" id="res-tags"></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--green);line-height:1" id="res-cal">—</div>
+          <div style="font-size:10px;color:var(--text3)">kcal / 100g</div>
+        </div>
+      </div>
+
+      <div class="card-title">Nutritional Breakdown (per 100g)</div>
+      <div class="macros" id="res-macros" style="margin-bottom:16px"></div>
+
+      <div class="card-title">Top-5 Predictions</div>
+      <div id="res-top5" style="margin-bottom:16px"></div>
+
+      <div class="card-title">Daily Progress (LSTM Context)</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+        <span id="daily-label" style="color:var(--text2)">—</span>
+        <span id="daily-pct" style="color:var(--green);font-weight:600">—</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="daily-bar" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-top:2px"><span>0</span><span>2000 kcal daily target</span></div>
+      <div class="ib" id="lstm-msg" style="margin-top:10px">—</div>
+
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-sm" onclick="addToLog()">+ Add to Meal Log</button>
+        <button class="btn btn-sm btn-ghost" onclick="G('health')">View Health Report →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ HEALTH ══════════ -->
+<div id="s-health" class="sec">
+  <div class="sec-header">
+    <div class="sec-header-icon" style="background:var(--coral-dim)">❤️</div>
+    <div>
+      <div class="sec-header-title">Health Dashboard</div>
+      <div class="sec-header-sub">BMI calculator, meal log, macro tracking, personalized recommendations</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">BMI & Body Metrics</div>
+    <div class="g2">
+      <div>
+        <div class="ctrl"><label>Height (cm)</label><input type="range" id="h-ht" min="140" max="210" value="170" oninput="calcBMI()"><span id="v-ht">170</span></div>
+        <div class="ctrl"><label>Weight (kg)</label><input type="range" id="h-wt" min="40" max="150" value="70" oninput="calcBMI()"><span id="v-wt">70</span></div>
+        <div class="ctrl"><label>Age</label><input type="range" id="h-age" min="15" max="80" value="25" oninput="calcBMI()"><span id="v-age">25</span></div>
+        <div class="ctrl"><label>Gender</label><select id="h-gen" onchange="calcBMI()"><option value="m">Male</option><option value="f">Female</option></select></div>
+        <div class="ctrl"><label>Activity</label><select id="h-act" onchange="calcBMI()">
+          <option value="1.2">Sedentary</option><option value="1.375">Lightly active</option>
+          <option value="1.55" selected>Moderately active</option><option value="1.725">Very active</option>
+          <option value="1.9">Extra active</option>
+        </select></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="stat" style="margin:0"><div class="stat-n" id="bmi-val">24.2</div><div class="stat-l">BMI</div></div>
+        <div class="stat" style="margin:0"><div class="stat-n" id="bmr-val">1680</div><div class="stat-l">BMR kcal/day</div></div>
+        <div class="stat" style="margin:0"><div class="stat-n" id="tdee-val">2604</div><div class="stat-l">TDEE kcal/day</div></div>
+      </div>
+    </div>
+    <div style="margin:12px 0 4px;font-size:11px;color:var(--text3)">BMI Scale</div>
+    <div class="bmi-scale"><div class="bmi-ptr" id="bmi-ptr" style="left:40%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-top:4px">
+      <span>Underweight &lt;18.5</span><span>Normal 18.5–25</span><span>Overweight 25–30</span><span>Obese &gt;30</span>
+    </div>
+    <div class="ib" id="bmi-msg" style="margin-top:10px">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Today's Meal Log</div>
+    <div id="meal-log"><div style="color:var(--text3);font-size:12px;text-align:center;padding:20px">No meals logged yet — go to Detect and add foods.</div></div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:500;margin-bottom:6px"><span>Total consumed</span><span id="log-total" style="color:var(--green)">0 kcal</span></div>
+      <div class="progress-wrap"><div class="progress-fill" id="log-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Macro Breakdown</div>
+    <canvas id="macro-c" height="150" class="canvas-wrap"></canvas>
+    <div class="macros" id="macro-summary" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Micronutrient Tracker (% Daily Value)</div>
+    <div id="micro-track"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Personalized Recommendations</div>
+    <div id="health-recs"></div>
+  </div>
+</div>
+
+<!-- ══════════ FEEDFORWARD ══════════ -->
+<div id="s-mlp" class="sec">
+  <div class="sec-header">
+    <div class="sec-header-icon" style="background:var(--purple-dim)">🧠</div>
+    <div>
+      <div class="sec-header-title">Deep Feedforward Networks</div>
+      <div class="sec-header-sub">ResNet-50 → 512-dim embedding → MLP → 101 food classes + calorie estimate</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbar">
+      <button class="tb act" id="mt-arch" onclick="mlpT('arch')">Architecture</button>
+      <button class="tb" id="mt-fwd" onclick="mlpT('fwd')">Forward Pass</button>
+      <button class="tb" id="mt-bp" onclick="mlpT('bp')">Backprop</button>
+      <button class="tb" id="mt-act" onclick="mlpT('act')">Activations</button>
+      <button class="tb" id="mt-uat" onclick="mlpT('uat')">Universal Approx.</button>
+    </div>
+    <div id="mlp-arch">
+      <div id="arch-list">
+        <div class="arch-layer act-l" onclick="selL(0)"><div class="al-icon" style="background:var(--blue-dim)">📥</div><div style="flex:1"><div class="al-title">Input Layer</div><div class="al-desc">512-dim CNN feature vector from ResNet-50 global avg pool</div></div><div class="al-params">512</div></div>
+        <div class="arch-layer" onclick="selL(1)"><div class="al-icon" style="background:var(--purple-dim)">⚡</div><div style="flex:1"><div class="al-title">Hidden 1 · Dense + BatchNorm + ReLU</div><div class="al-desc">Batch normalisation stabilises training — 131K parameters</div></div><div class="al-params">256</div></div>
+        <div class="arch-layer" onclick="selL(2)"><div class="al-icon" style="background:var(--amber-dim)">⚡</div><div style="flex:1"><div class="al-title">Hidden 2 · Dense + Dropout(0.4) + ReLU</div><div class="al-desc">40% neurons dropped each batch — prevents co-adaptation</div></div><div class="al-params">128</div></div>
+        <div class="arch-layer" onclick="selL(3)"><div class="al-icon" style="background:var(--green-dim)">🎯</div><div style="flex:1"><div class="al-title">Output · Softmax + Regression</div><div class="al-desc">101 class probs (softmax) + 1 calorie value (linear) — multi-task</div></div><div class="al-params">101+1</div></div>
+      </div>
+      <div class="ib ib-purple" id="layer-det" style="margin-top:10px">Click a layer above to see detailed breakdown.</div>
+      <!-- BACKGROUND WORKING INLINE -->
+      <div style="margin-top:12px">
+        <div class="card-title">What happens at this layer</div>
+        <div id="layer-code" style="background:var(--bg3);border-radius:var(--r);padding:12px;font-family:monospace;font-size:10px;color:var(--text3);min-height:80px"></div>
+      </div>
+    </div>
+    <div id="mlp-fwd" style="display:none">
+      <div class="ib">Signals propagate left→right. Each neuron computes: z = Wx + b, then a = activation(z). Watch the activation pulse through layers:</div>
+      <canvas id="fwd-c" height="180" class="canvas-wrap" style="margin:10px 0"></canvas>
+      <div style="text-align:center"><button class="btn btn-sm" onclick="animFwd()">Animate Forward Pass →</button></div>
+      <div class="ib ib-purple" style="margin-top:12px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:6px">BACKGROUND: Matrix operations happening</div>
+        <div id="fwd-math" style="font-family:monospace;font-size:11px;color:var(--purple)"></div>
+      </div>
+    </div>
+    <div id="mlp-bp" style="display:none">
+      <div class="g2">
+        <div>
+          <div class="ib ib-purple">Chain rule: ∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂w — gradients flow RIGHT to LEFT</div>
+          <div style="font-size:11px;font-weight:500;margin:10px 0 6px;color:var(--text2)">Loss functions</div>
+          <div style="background:var(--bg3);padding:10px;border-radius:8px;font-family:monospace;font-size:11px;color:var(--purple);line-height:1.8">
+            <span style="color:var(--text3)">// Classification (101 classes)</span><br>
+            L_ce = −Σ yᵢ log(ŷᵢ)<br><br>
+            <span style="color:var(--text3)">// Calorie regression</span><br>
+            L_mse = (y − ŷ)² / n<br><br>
+            <span style="color:var(--text3)">// Combined (multi-task)</span><br>
+            L = α·L_ce + β·L_mse
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:500;margin-bottom:6px;color:var(--text2)">Adam optimizer steps</div>
+          <div id="bp-steps" style="display:flex;flex-direction:column;gap:4px"></div>
+          <canvas id="bp-c" height="100" class="canvas-wrap" style="margin-top:10px"></canvas>
+        </div>
+      </div>
+    </div>
+    <div id="mlp-act" style="display:none">
+      <div class="ctrl"><label>Activation fn</label><select id="act-sel" onchange="drawAct()">
+        <option value="relu">ReLU</option><option value="sigmoid">Sigmoid</option>
+        <option value="tanh">Tanh</option><option value="leaky">Leaky ReLU</option>
+        <option value="elu">ELU</option><option value="swish">Swish</option>
+      </select></div>
+      <canvas id="act-c" height="130" class="canvas-wrap"></canvas>
+      <div class="ib ib-purple" id="act-desc" style="margin-top:8px">—</div>
+    </div>
+    <div id="mlp-uat" style="display:none">
+      <div class="ib ib-blue">Universal Approximation Theorem: a single hidden layer with enough neurons can approximate any continuous function. Watch the MLP fit a complex target:</div>
+      <div class="ctrl"><label>Hidden neurons</label><input type="range" id="uat-n" min="1" max="24" value="6" oninput="drawUAT()"><span id="uat-nv">6</span></div>
+      <canvas id="uat-c" height="140" class="canvas-wrap"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REGULARIZATION ══════════ -->
+<div id="s-reg" class="sec">
+  <div class="sec-header">
+    <div class="sec-header-icon" style="background:var(--amber-dim)">⚖️</div>
+    <div>
+      <div class="sec-header-title">Regularization</div>
+      <div class="sec-header-sub">Preventing overfitting on limited food image datasets — L1, L2, Dropout, Early Stopping</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbar">
+      <button class="tb act" id="rt-l1" onclick="regT('l1')">L1 Lasso</button>
+      <button class="tb" id="rt-l2" onclick="regT('l2')">L2 Ridge</button>
+      <button class="tb" id="rt-drop" onclick="regT('drop')">Dropout</button>
+      <button class="tb" id="rt-early" onclick="regT('early')">Early Stop</button>
+      <button class="tb" id="rt-cmp" onclick="regT('cmp')">Comparison</button>
+    </div>
+    <div id="reg-l1">
+      <div class="ib ib-amber">L1 (Lasso): penalty = λ·Σ|wᵢ| — pushes weights to <strong style="color:var(--amber)">exactly zero</strong> → sparse model. Useful for identifying which CNN features actually matter for food classification.</div>
+      <div class="ctrl"><label>λ strength</label><input type="range" id="l1-lam" min="0" max="1" step="0.01" value="0.15" oninput="drawReg('l1')"><span id="l1-v">0.15</span></div>
+      <canvas id="l1-c" height="160" class="canvas-wrap"></canvas>
+      <div class="ib ib-purple" style="margin-top:8px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">BACKGROUND: Gradient update with L1</div>
+        <span style="font-family:monospace;font-size:11px;color:var(--purple)">w ← w − α·(∂L_data/∂w + λ·sign(w))</span>
+      </div>
+    </div>
+    <div id="reg-l2" style="display:none">
+      <div class="ib ib-green">L2 (Ridge): penalty = λ·Σwᵢ² — smoothly <strong style="color:var(--green)">shrinks all weights</strong>. No exact zeros, but prevents any single visual feature dominating. Default regularizer in most DL frameworks.</div>
+      <div class="ctrl"><label>λ strength</label><input type="range" id="l2-lam" min="0" max="1" step="0.01" value="0.15" oninput="drawReg('l2')"><span id="l2-v">0.15</span></div>
+      <canvas id="l2-c" height="160" class="canvas-wrap"></canvas>
+      <div class="ib ib-purple" style="margin-top:8px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">BACKGROUND: Weight decay update</div>
+        <span style="font-family:monospace;font-size:11px;color:var(--purple)">w ← w·(1 − α·λ) − α·∂L_data/∂w</span>
+      </div>
+    </div>
+    <div id="reg-drop" style="display:none">
+      <div class="ib ib-coral">Dropout: randomly zeros neurons during training. Equivalent to training an ensemble of 2ⁿ sub-networks. At inference, all neurons active, weights scaled by (1−p).</div>
+      <div class="ctrl"><label>Dropout rate p</label><input type="range" id="drop-r" min="0" max="0.9" step="0.05" value="0.4" oninput="drawDrop()"><span id="drop-v">0.40</span></div>
+      <div id="drop-net" style="margin:10px 0;padding:8px;background:var(--bg3);border-radius:var(--r)"></div>
+      <div class="ib ib-purple" style="margin-top:8px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">BACKGROUND: Dropout mask creation</div>
+        <span style="font-family:monospace;font-size:11px;color:var(--purple)">mask ~ Bernoulli(1−p) &nbsp;|&nbsp; output = (x * mask) / (1−p)</span>
+      </div>
+    </div>
+    <div id="reg-early" style="display:none">
+      <div class="ib ib-blue">Early stopping: monitor validation loss every epoch. Stop when it hasn't improved for <em>patience</em> epochs. Saves the checkpoint at the best validation epoch.</div>
+      <div class="ctrl"><label>Patience</label><input type="range" id="es-pat" min="1" max="20" value="5" oninput="drawEarly()"><span id="es-pv">5</span></div>
+      <canvas id="early-c" height="160" class="canvas-wrap"></canvas>
+    </div>
+    <div id="reg-cmp" style="display:none">
+      <table style="width:100%;font-size:11px;border-collapse:collapse">
+        <tr style="border-bottom:1px solid var(--border)">
+          <th style="padding:8px;text-align:left;color:var(--text3);font-weight:500">Method</th>
+          <th style="padding:8px;text-align:left;color:var(--text3);font-weight:500">Formula</th>
+          <th style="padding:8px;text-align:left;color:var(--text3);font-weight:500">Effect</th>
+          <th style="padding:8px;text-align:left;color:var(--text3);font-weight:500">Best for</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;font-weight:500;color:var(--amber)">L1</td><td style="padding:8px;font-family:monospace;font-size:10px;color:var(--text2)">λΣ|w|</td><td style="padding:8px;color:var(--text2)">Exact zeros (sparse)</td><td style="padding:8px;color:var(--text3)">Feature selection</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;font-weight:500;color:var(--green)">L2</td><td style="padding:8px;font-family:monospace;font-size:10px;color:var(--text2)">λΣw²</td><td style="padding:8px;color:var(--text2)">Smooth shrinkage</td><td style="padding:8px;color:var(--text3)">General purpose</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;font-weight:500;color:var(--text2)">Elastic</td><td style="padding:8px;font-family:monospace;font-size:10px;color:var(--text2)">αL1+βL2</td><td style="padding:8px;color:var(--text2)">Sparse + smooth</td><td style="padding:8px;color:var(--text3)">Correlated features</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;font-weight:500;color:var(--coral)">Dropout</td><td style="padding:8px;font-family:monospace;font-size:10px;color:var(--text2)">p·zero</td><td style="padding:8px;color:var(--text2)">Ensemble effect</td><td style="padding:8px;color:var(--text3)">Large networks</td></tr>
+        <tr><td style="padding:8px;font-weight:500;color:var(--blue)">Early stop</td><td style="padding:8px;font-family:monospace;font-size:10px;color:var(--text2)">patience</td><td style="padding:8px;color:var(--text2)">Best val checkpoint</td><td style="padding:8px;color:var(--text3)">Always</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CNN ══════════ -->
+<div id="s-cnn" class="sec">
+  <div class="sec-header">
+    <div class="sec-header-icon" style="background:var(--blue-dim)">🔷</div>
+    <div>
+      <div class="sec-header-title">Convolutional Neural Network</div>
+      <div class="sec-header-sub">ResNet-50 extracts hierarchical visual features — edges → textures → shapes → food parts</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbar">
+      <button class="tb act" id="ct-layers" onclick="cnnT('layers')">Feature Maps</button>
+      <button class="tb" id="ct-conv" onclick="cnnT('conv')">Convolution Op</button>
+      <button class="tb" id="ct-pool" onclick="cnnT('pool')">Pooling</button>
+      <button class="tb" id="ct-skip" onclick="cnnT('skip')">Skip Connections</button>
+      <button class="tb" id="ct-arch" onclick="cnnT('arch')">Architectures</button>
+    </div>
+    <div id="cnn-layers">
+      <div class="ctrl"><label>Depth</label><input type="range" id="cnn-d" min="1" max="4" step="1" value="2" oninput="renderCNNLayers()"><span id="cnn-dv" style="color:var(--blue)">Conv2</span></div>
+      <div style="overflow-x:auto"><div id="cnn-row" style="display:flex;gap:8px;align-items:center;padding:8px 0;min-width:300px"></div></div>
+      <div class="ib ib-blue" id="cnn-info">—</div>
+      <div class="ib ib-purple" style="margin-top:6px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">BACKGROUND: Convolution math at this layer</div>
+        <div id="cnn-math" style="font-family:monospace;font-size:11px;color:var(--purple);line-height:1.8"></div>
+      </div>
+    </div>
+    <div id="cnn-conv" style="display:none">
+      <div class="ctrl"><label>Filter type</label><select id="filt-t" onchange="renderConv()">
+        <option value="edge">Edge detector</option><option value="blur">Gaussian blur</option>
+        <option value="sharp">Sharpen</option><option value="emboss">Emboss</option>
+        <option value="horiz">Horizontal edges</option>
+      </select></div>
+      <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-top:12px">
+        <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Input patch (9×9)</div><canvas id="inp-c" width="99" height="99" style="border-radius:6px;image-rendering:pixelated;display:block"></canvas></div>
+        <div style="font-size:22px;align-self:center;color:var(--text3)">✕</div>
+        <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Kernel (3×3)</div><canvas id="ker-c" width="42" height="42" style="border-radius:6px;image-rendering:pixelated;display:block"></canvas></div>
+        <div style="font-size:22px;align-self:center;color:var(--text3)">=</div>
+        <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px">Feature map (7×7)</div><canvas id="out-c" width="77" height="77" style="border-radius:6px;image-rendering:pixelated;display:block"></canvas></div>
+      </div>
+      <div class="ib ib-blue" id="conv-desc" style="margin-top:10px">—</div>
+      <div class="ib ib-purple" style="margin-top:6px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">BACKGROUND: Sliding window computation</div>
+        <span style="font-family:monospace;font-size:11px;color:var(--purple)">output[i,j] = Σᵢ Σⱼ input[i+m, j+n] · kernel[m,n]</span>
+      </div>
+    </div>
+    <div id="cnn-pool" style="display:none">
+      <div class="g2">
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px">Max Pooling (2×2)</div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:8px">Takes maximum — preserves strongest activation, halves spatial dims</div>
+          <canvas id="maxp-c" height="90" class="canvas-wrap"></canvas>
+          <div style="font-family:monospace;font-size:10px;color:var(--purple);margin-top:6px">output = max(window)</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px">Average Pooling (2×2)</div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:8px">Takes average — smoother downsampling, used in global avg pool</div>
+          <canvas id="avgp-c" height="90" class="canvas-wrap"></canvas>
+          <div style="font-family:monospace;font-size:10px;color:var(--purple);margin-top:6px">output = mean(window)</div>
+        </div>
+      </div>
+    </div>
+    <div id="cnn-skip" style="display:none">
+      <div class="ib ib-blue">ResNet's key innovation: <strong style="color:var(--blue)">skip connections</strong> let gradients bypass layers. Without them, 50-layer networks suffer vanishing gradients. F(x) + x ensures gradients always have a path back.</div>
+      <canvas id="skip-c" height="200" class="canvas-wrap" style="margin:10px 0"></canvas>
+      <div class="ib ib-purple">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">BACKGROUND: Residual block math</div>
+        <div style="font-family:monospace;font-size:11px;color:var(--purple);line-height:1.8">
+          F(x) = W₂·ReLU(W₁·x + b₁) + b₂<br>
+          output = ReLU(F(x) + x) &nbsp;<span style="color:var(--text3)">// identity shortcut</span><br>
+          ∂L/∂x = ∂L/∂output · (∂F/∂x + 1) &nbsp;<span style="color:var(--text3)">// gradient always ≥ 1</span>
+        </div>
+      </div>
+    </div>
+    <div id="cnn-arch" style="display:none">
+      <div class="g2">
+        <div class="card" style="margin:0;padding:12px"><div style="font-weight:600;font-size:12px;margin-bottom:4px;color:var(--text2)">AlexNet (2012)</div><div style="font-size:10px;color:var(--text3)">5 conv + 3 FC · 60M params<br>First deep CNN to win ImageNet<br>Top-5 accuracy: 84.7%</div></div>
+        <div class="card" style="margin:0;padding:12px"><div style="font-weight:600;font-size:12px;margin-bottom:4px;color:var(--text2)">VGG-16 (2014)</div><div style="font-size:10px;color:var(--text3)">13 conv + 3 FC · 138M params<br>3×3 filters throughout<br>Top-5 accuracy: 92.7%</div></div>
+        <div class="card" style="margin:0;padding:12px;border-color:var(--green)"><div style="font-weight:600;font-size:12px;margin-bottom:4px;color:var(--green)">ResNet-50 ✓ Used here</div><div style="font-size:10px;color:var(--text3)">Skip connections · 25M params<br>Solves vanishing gradient<br>Food-101 Top-1: ~85%</div></div>
+        <div class="card" style="margin:0;padding:12px"><div style="font-weight:600;font-size:12px;margin-bottom:4px;color:var(--text2)">EfficientNet-B0</div><div style="font-size:10px;color:var(--text3)">Compound scaling · 5.3M params<br>Best accuracy/parameter ratio<br>Top-1: ~93% on ImageNet</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LSTM ══════════ -->
+<div id="s-lstm" class="sec">
+  <div class="sec-header">
+    <div class="sec-header-icon" style="background:var(--coral-dim)">🔁</div>
+    <div>
+      <div class="sec-header-title">RNN / LSTM</div>
+      <div class="sec-header-sub">Tracking meal sequences across the day for context-aware calorie recommendations</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbar">
+      <button class="tb act" id="lt-rnn" onclick="lstmT('rnn')">RNN vs LSTM</button>
+      <button class="tb" id="lt-cell" onclick="lstmT('cell')">Cell Architecture</button>
+      <button class="tb" id="lt-gates" onclick="lstmT('gates')">Gates in Detail</button>
+      <button class="tb" id="lt-seq" onclick="lstmT('seq')">Sequence Demo</button>
+    </div>
+    <div id="lstm-rnn">
+      <div class="g2">
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--coral);margin-bottom:8px">Vanilla RNN</div>
+          <div class="ib ib-danger">Problem: hₜ = tanh(Whₜ₋₁ + Uxₜ). Gradient of loss w.r.t. h₀ = Π∂hₜ/∂hₜ₋₁ — this product shrinks exponentially → <strong>vanishing gradient</strong>. Forgets breakfast by dinner.</div>
+          <div style="font-family:monospace;font-size:10px;background:var(--bg3);padding:10px;border-radius:8px;color:var(--text2);margin-top:8px;line-height:1.8">hₜ = tanh(W·hₜ₋₁ + U·xₜ + b)<br><span style="color:var(--coral)">∂L/∂h₀ → 0 &nbsp;&nbsp;(vanishes!)</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--green);margin-bottom:8px">LSTM Solution</div>
+          <div class="ib">Separate cell state Cₜ acts as a <strong style="color:var(--green)">memory highway</strong>. Gradient can flow through it unchanged (additive, not multiplicative). Remembers full meal history.</div>
+          <div style="font-family:monospace;font-size:10px;background:var(--bg3);padding:10px;border-radius:8px;color:var(--text2);margin-top:8px;line-height:1.8">Cₜ = fₜ⊙Cₜ₋₁ + iₜ⊙C̃ₜ<br><span style="color:var(--green)">∂L/∂C₀ ≥ fₜ &nbsp;&nbsp;(preserved!)</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="lstm-cell" style="display:none">
+      <div class="ib">The LSTM cell maintains two separate streams: <strong style="color:var(--purple)">Cₜ</strong> (long-term cell state) and <strong style="color:var(--green)">hₜ</strong> (short-term hidden state). Three gates control information flow.</div>
+      <div class="lstm-svg-wrap">
+        <svg width="100%" viewBox="0 0 640 240" style="min-width:380px;margin-top:10px">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <!-- Cell state highway -->
+          <line x1="30" y1="42" x2="612" y2="42" stroke="#7c6fff" stroke-width="2.5" marker-end="url(#ar)" fill="none"/>
+          <text x="320" y="28" text-anchor="middle" style="font-size:10px;fill:#5a5a70">Cell state Cₜ — long-term memory</text>
+          <!-- Forget gate -->
+          <rect x="72" y="72" width="96" height="58" rx="8" fill="#1a1a24" stroke="#ff6b6b" stroke-width="1.2"/>
+          <text x="120" y="96" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#f0f0f8">Forget gate</text>
+          <text x="120" y="114" text-anchor="middle" style="font-size:9px;fill:#ff6b6b">σ(W·[h,x]+b)</text>
+          <line x1="120" y1="72" x2="120" y2="42" stroke="#ff6b6b" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+          <!-- Input gate -->
+          <rect x="222" y="72" width="96" height="58" rx="8" fill="#1a1a24" stroke="#7c6fff" stroke-width="1.2"/>
+          <text x="270" y="96" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#f0f0f8">Input gate</text>
+          <text x="270" y="114" text-anchor="middle" style="font-size:9px;fill:#7c6fff">σ · tanh(new)</text>
+          <line x1="270" y1="72" x2="270" y2="42" stroke="#7c6fff" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+          <!-- Cell update -->
+          <rect x="372" y="72" width="96" height="58" rx="8" fill="#1a1a24" stroke="#00e5a0" stroke-width="1.2"/>
+          <text x="420" y="96" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#f0f0f8">Cell update</text>
+          <text x="420" y="114" text-anchor="middle" style="font-size:9px;fill:#00e5a0">tanh(W·[h,x]+b)</text>
+          <line x1="420" y1="72" x2="420" y2="42" stroke="#00e5a0" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+          <!-- Output gate -->
+          <rect x="522" y="72" width="96" height="58" rx="8" fill="#1a1a24" stroke="#ffb347" stroke-width="1.2"/>
+          <text x="570" y="96" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#f0f0f8">Output gate</text>
+          <text x="570" y="114" text-anchor="middle" style="font-size:9px;fill:#ffb347">hₜ = oₜ·tanh(Cₜ)</text>
+          <line x1="570" y1="72" x2="570" y2="42" stroke="#ffb347" stroke-width="1.5" marker-end="url(#ar)" fill="none"/>
+          <!-- Hidden state -->
+          <line x1="30" y1="192" x2="612" y2="192" stroke="#00e5a0" stroke-width="2.5" marker-end="url(#ar)" fill="none"/>
+          <text x="320" y="218" text-anchor="middle" style="font-size:10px;fill:#5a5a70">Hidden state hₜ — short-term output</text>
+          <line x1="120" y1="130" x2="120" y2="192" stroke="#888" stroke-width="1" marker-end="url(#ar)" fill="none"/>
+          <line x1="270" y1="130" x2="270" y2="192" stroke="#888" stroke-width="1" marker-end="url(#ar)" fill="none"/>
+          <line x1="420" y1="130" x2="420" y2="192" stroke="#888" stroke-width="1" marker-end="url(#ar)" fill="none"/>
+          <line x1="570" y1="130" x2="570" y2="192" stroke="#888" stroke-width="1" marker-end="url(#ar)" fill="none"/>
+          <text x="28" y="47" style="font-size:10px;fill:#5a5a70">Cₜ₋₁</text>
+          <text x="28" y="198" style="font-size:10px;fill:#5a5a70">hₜ₋₁,xₜ→</text>
+        </svg>
+      </div>
+    </div>
+    <div id="lstm-gates" style="display:none">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="rec"><div class="rec-icon" style="font-size:16px;background:var(--coral-dim);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center">🚪</div><div><div class="rec-t" style="color:var(--coral)">Forget gate: what to erase</div><div class="rec-b">σ(Wf·[hₜ₋₁,xₜ]+bf) → values near 0 erase, near 1 keep. In meals: resets yesterday's food data at midnight.</div></div></div>
+        <div class="rec"><div class="rec-icon" style="font-size:16px;background:var(--purple-dim);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center">➕</div><div><div class="rec-t" style="color:var(--purple)">Input gate: what new info to store</div><div class="rec-b">iₜ = σ(Wi·[h,x]+bi) &nbsp;·&nbsp; C̃ₜ = tanh(Wc·[h,x]+bc). Adds current meal's calories to the daily running total.</div></div></div>
+        <div class="rec"><div class="rec-icon" style="font-size:16px;background:var(--green-dim);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center">📤</div><div><div class="rec-t" style="color:var(--green)">Output gate: what to output</div><div class="rec-b">hₜ = σ(Wo·[h,x]+bo) · tanh(Cₜ). Produces the context vector used to recommend dinner given breakfast + lunch.</div></div></div>
+        <div class="rec"><div class="rec-icon" style="font-size:16px;background:var(--amber-dim);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center">🛣️</div><div><div class="rec-t" style="color:var(--amber)">Cell state highway: long-term memory</div><div class="rec-b">Cₜ = fₜ⊙Cₜ₋₁ + iₜ⊙C̃ₜ. Additive update — gradient flows back unchanged, solving vanishing gradients over long sequences.</div></div></div>
+      </div>
+    </div>
+    <div id="lstm-seq" style="display:none">
+      <div class="ib">Watch how LSTM cell state evolves as each meal is processed. The hidden state h encodes cumulative nutritional context.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;align-items:center" id="meal-seq-disp"></div>
+      <canvas id="lstm-seq-c" height="130" class="canvas-wrap"></canvas>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px">Cell state components over meal sequence: forget gate (red), input gate (purple), cell state (blue), hidden state (green)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ AUTOENCODER ══════════ -->
+<div id="s-ae" class="sec">
+  <div class="sec-header">
+    <div class="sec-header-icon" style="background:var(--pink-dim)">🗜️</div>
+    <div>
+      <div class="sec-header-title">Autoencoder</div>
+      <div class="sec-header-sub">Compressing food images into a compact latent representation for similarity search and generation</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbar">
+      <button class="tb act" id="at-arch" onclick="aeT('arch')">Architecture</button>
+      <button class="tb" id="at-types" onclick="aeT('types')">Types</button>
+      <button class="tb" id="at-vae" onclick="aeT('vae')">VAE Latent Space</button>
+      <button class="tb" id="at-recon" onclick="aeT('recon')">Reconstruction</button>
+    </div>
+    <div id="ae-arch">
+      <div class="ctrl"><label>Bottleneck dim</label><input type="range" id="ae-bn" min="2" max="32" step="2" value="16" oninput="renderAE()"><span id="ae-bnv" style="color:var(--pink)">16</span></div>
+      <div id="ae-diag" style="padding:12px 0"></div>
+      <div class="ib" id="ae-info" style="border-left-color:var(--pink)">—</div>
+      <div class="ib ib-purple" style="margin-top:6px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">BACKGROUND: Training objective</div>
+        <div style="font-family:monospace;font-size:11px;color:var(--purple);line-height:1.8">
+          z = encoder(x) &nbsp;&nbsp;<span style="color:var(--text3)">// compress</span><br>
+          x̂ = decoder(z) &nbsp;&nbsp;<span style="color:var(--text3)">// reconstruct</span><br>
+          L = ||x − x̂||² &nbsp;&nbsp;<span style="color:var(--text3)">// minimize MSE</span>
+        </div>
+      </div>
+    </div>
+    <div id="ae-types" style="display:none">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="arch-layer"><div class="al-icon" style="background:var(--blue-dim)">🗜️</div><div style="flex:1"><div class="al-title">Undercomplete AE</div><div class="al-desc">Bottleneck &lt; input → forced compression of essential visual features only</div></div></div>
+        <div class="arch-layer"><div class="al-icon" style="background:var(--green-dim)">🕸️</div><div style="flex:1"><div class="al-title">Sparse AE</div><div class="al-desc">L1 penalty on activations → only a few neurons fire per food image</div></div></div>
+        <div class="arch-layer"><div class="al-icon" style="background:var(--purple-dim)">📐</div><div style="flex:1"><div class="al-title">Contractive AE</div><div class="al-desc">Frobenius norm on Jacobian → similar foods map to similar latent vectors</div></div></div>
+        <div class="arch-layer"><div class="al-icon" style="background:var(--amber-dim)">🔇</div><div style="flex:1"><div class="al-title">Denoising AE</div><div class="al-desc">Corrupt input with noise → learn robust features, not pixel artifacts</div></div></div>
+        <div class="arch-layer"><div class="al-icon" style="background:var(--pink-dim)">🎲</div><div style="flex:1"><div class="al-title">Variational AE (VAE)</div><div class="al-desc">Latent = μ + σ·ε (reparameterization) → smooth latent space, generative</div></div></div>
+      </div>
+    </div>
+    <div id="ae-vae" style="display:none">
+      <div class="ib" style="border-left-color:var(--pink)">VAE forces the latent space to follow N(0,1). Similar foods cluster together. The loss adds KL divergence: <span style="font-family:monospace;font-size:11px;color:var(--pink)">L = MSE(x,x̂) + β·KL(q(z|x)||p(z))</span></div>
+      <canvas id="vae-c" height="200" class="canvas-wrap" style="margin-top:10px"></canvas>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px">t-SNE projection of Food-101 latent embeddings. Clusters = food categories. Close points = similar visual features.</div>
+    </div>
+    <div id="ae-recon" style="display:none">
+      <div class="ib" style="border-left-color:var(--amber)">As bottleneck size decreases, reconstruction quality drops — the model must discard information. This tradeoff determines what visual features are "essential" for food identity.</div>
+      <div class="ctrl"><label>Bottleneck</label><input type="range" id="recon-bn" min="2" max="32" step="2" value="16" oninput="drawRecon()"><span id="recon-bnv" style="color:var(--amber)">16</span></div>
+      <canvas id="recon-c" height="140" class="canvas-wrap"></canvas>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px">Left: original · Right: reconstructed. Loss displayed above each.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════
+// DATA
+// ═══════════════════════════════
+const FOODS = [
+  {id:'pizza',name:'Pizza Margherita',cat:'Italian',cal:266,protein:11,carbs:33,fat:10,fiber:2.3,sugar:4,sodium:598,img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80',top5:[['Pizza',94.2,'#7c6fff'],['Flatbread',3.1,'#ffb347'],['Calzone',1.8,'#00e5a0'],['Naan',0.6,'#4fc3f7'],['Pita',0.3,'#f06292']],score:62,tags:['High carbs','Moderate fat']},
+  {id:'sushi',name:'Sushi Roll',cat:'Japanese',cal:143,protein:6,carbs:27,fat:1,fiber:0.7,sugar:3,sodium:430,img:'https://images.unsplash.com/photo-1618339174070-99a03b7f76c3?w=400&q=80',top5:[['Sushi roll',91.8,'#7c6fff'],['Onigiri',4.2,'#00e5a0'],['Maki',2.8,'#ffb347'],['Temaki',0.8,'#4fc3f7'],['Rice',0.4,'#f06292']],score:82,tags:['Low fat','Omega-3']},
+  {id:'burger',name:'Cheeseburger',cat:'American',cal:303,protein:17,carbs:26,fat:14,fiber:1.5,sugar:6,sodium:761,img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80',top5:[['Cheeseburger',97.1,'#ffb347'],['Burger',1.8,'#ff6b6b'],['Sandwich',0.7,'#7c6fff'],['Meatball',0.3,'#00e5a0'],['Wrap',0.1,'#4fc3f7']],score:45,tags:['High protein','High sodium']},
+  {id:'salad',name:'Caesar Salad',cat:'Healthy',cal:58,protein:4,carbs:6,fat:2,fiber:2.8,sugar:2,sodium:180,img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80',top5:[['Caesar salad',88.4,'#00e5a0'],['Greek salad',5.3,'#7c6fff'],['Coleslaw',3.8,'#ffb347'],['Caprese',1.9,'#ff6b6b'],['Waldorf',0.6,'#4fc3f7']],score:91,tags:['Low calorie','High fiber']},
+  {id:'pasta',name:'Spaghetti Bolognese',cat:'Italian',cal:220,protein:8,carbs:43,fat:1,fiber:1.8,sugar:2,sodium:130,img:'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=400&q=80',top5:[['Spaghetti',93.5,'#f06292'],['Linguine',3.2,'#7c6fff'],['Penne',2.1,'#ff6b6b'],['Noodles',0.8,'#00e5a0'],['Ramen',0.4,'#4fc3f7']],score:70,tags:['High carbs','Low fat']},
+  {id:'ramen',name:'Ramen',cat:'Japanese',cal:436,protein:19,carbs:55,fat:14,fiber:2.1,sugar:5,sodium:1620,img:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&q=80',top5:[['Ramen',95.2,'#ff6b6b'],['Pho',2.8,'#ffb347'],['Udon',1.2,'#7c6fff'],['Soba',0.5,'#00e5a0'],['Noodle soup',0.3,'#4fc3f7']],score:55,tags:['Very high sodium','Complete meal']},
+  {id:'steak',name:'Grilled Steak',cat:'Protein',cal:271,protein:26,carbs:0,fat:18,fiber:0,sugar:0,sodium:68,img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80',top5:[['Grilled steak',96.8,'#ffb347'],['Pork chop',2.1,'#ff6b6b'],['Lamb',0.7,'#7c6fff'],['Venison',0.3,'#00e5a0'],['Bison',0.1,'#4fc3f7']],score:74,tags:['High protein','Zero carbs']},
+  {id:'acai',name:'Açaí Bowl',cat:'Healthy',cal:211,protein:4,carbs:35,fat:6,fiber:6,sugar:18,sodium:30,img:'https://images.unsplash.com/photo-1590301157890-4810ed352733?w=400&q=80',top5:[['Açaí bowl',89.4,'#f06292'],['Smoothie bowl',6.2,'#7c6fff'],['Fruit bowl',3.1,'#00e5a0'],['Granola',0.9,'#ffb347'],['Yogurt',0.4,'#4fc3f7']],score:86,tags:['Antioxidants','High fiber']},
+  {id:'tacos',name:'Tacos',cat:'Mexican',cal:226,protein:11,carbs:25,fat:9,fiber:3,sugar:2,sodium:490,img:'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400&q=80',top5:[['Tacos',92.1,'#ff6b6b'],['Burrito',4.3,'#ffb347'],['Quesadilla',2.0,'#7c6fff'],['Enchilada',1.2,'#00e5a0'],['Nachos',0.4,'#4fc3f7']],score:76,tags:['Balanced','High fiber']},
+  {id:'cake',name:'Chocolate Cake',cat:'Dessert',cal:380,protein:5,carbs:55,fat:15,fiber:1.5,sugar:40,sodium:310,img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80',top5:[['Chocolate cake',96.3,'#ff6b6b'],['Brownie',2.1,'#ffb347'],['Muffin',1.0,'#7c6fff'],['Cookie',0.4,'#00e5a0'],['Waffle',0.2,'#4fc3f7']],score:28,tags:['High sugar','Treat']},
+  {id:'oatmeal',name:'Oatmeal',cat:'Healthy',cal:68,protein:2.5,carbs:12,fat:1.4,fiber:1.7,sugar:0,sodium:49,img:'https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?w=400&q=80',top5:[['Oatmeal',97.2,'#ffb347'],['Porridge',1.9,'#00e5a0'],['Granola',0.5,'#7c6fff'],['Muesli',0.3,'#ff6b6b'],['Quinoa',0.1,'#4fc3f7']],score:94,tags:['Low GI','High fiber']},
+  {id:'salmon',name:'Salmon Sashimi',cat:'Japanese',cal:142,protein:20,carbs:0,fat:6,fiber:0,sugar:0,sodium:55,img:'https://images.unsplash.com/photo-1553621042-f6e147245754?w=400&q=80',top5:[['Salmon sashimi',93.1,'#ff6b6b'],['Tuna sashimi',4.2,'#7c6fff'],['Sea bass',1.8,'#00e5a0'],['Yellowtail',0.6,'#ffb347'],['Scallop',0.3,'#4fc3f7']],score:95,tags:['Omega-3','High protein']}
+];
+
+let mealLog = [], selFood = null;
+
+// ═══════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════
+function G(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('act'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('act'));
+  document.getElementById('s-'+id).classList.add('act');
+  const map = {home:'Overview',detect:'Detect',health:'Health',mlp:'Feedforward',reg:'Regularization',cnn:'CNN',lstm:'RNN / LSTM',ae:'Autoencoder'};
+  document.querySelectorAll('.nb').forEach(b => { if(b.textContent.trim().includes(map[id])) b.classList.add('act'); });
+  const inits = {
+    home: () => { buildPipeline('home-pipeline'); buildGrid('home-grid','detectFromHome'); },
+    detect: () => { buildGrid('detect-grid','runDetect'); },
+    health: () => { calcBMI(); renderHealthRecs(); renderMicroTrack(); drawMacroChart(); renderMealLog(); },
+    mlp: () => { setTimeout(() => { drawAct(); drawUAT(); drawBP(); }, 80); },
+    reg: () => { setTimeout(() => { drawReg('l1'); drawDrop(); drawEarly(); }, 80); },
+    cnn: () => { setTimeout(() => { renderCNNLayers(); renderConv(); drawPools(); drawSkip(); }, 80); },
+    lstm: () => { setTimeout(() => { drawLSTMSeq(); }, 80); },
+    ae: () => { setTimeout(() => { renderAE(); drawVAE(); }, 80); }
+  };
+  if(inits[id]) inits[id]();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ═══════════════════════════════
+// PIPELINE DISPLAY
+// ═══════════════════════════════
+const PIPE_STEPS = [
+  {icon:'📷', label:'Image Input', sub:'224×224 RGB', col:'#4fc3f7', sec:'detect'},
+  {icon:'🔷', label:'CNN Features', sub:'ResNet-50', col:'#7c6fff', sec:'cnn'},
+  {icon:'🧠', label:'MLP Classify', sub:'101 classes', col:'#00e5a0', sec:'mlp'},
+  {icon:'⚖️', label:'Regularize', sub:'L2+Dropout', col:'#ffb347', sec:'reg'},
+  {icon:'🔁', label:'LSTM Context', sub:'Meal sequence', col:'#ff6b6b', sec:'lstm'},
+  {icon:'🗜️', label:'AE Embed', sub:'32-dim latent', col:'#f06292', sec:'ae'},
+  {icon:'❤️', label:'Health Report', sub:'Nutrition AI', col:'#00e5a0', sec:'health'}
+];
+function buildPipeline(containerId) {
+  const el = document.getElementById(containerId); if(!el) return;
+  let html = '';
+  PIPE_STEPS.forEach((s, i) => {
+    html += `<div class="pipe-step">
+      <div class="pipe-node" style="background:${s.col}18;border:1px solid ${s.col}40" onclick="G('${s.sec}')" title="Go to ${s.label}">
+        <span style="font-size:18px">${s.icon}</span>
+      </div>
+      <div class="pipe-label" style="color:${s.col}">${s.label}</div>
+      <div class="pipe-sublabel">${s.sub}</div>`;
+    if(i < PIPE_STEPS.length-1) {
+      html += `<div class="pipe-connector"><div class="pipe-line pipe-line-active" style="--c:${s.col}"></div><div class="pipe-arrow">›</div></div>`;
+    }
+    html += '</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════
+// FOOD GRID
+// ═══════════════════════════════
+function scoreStyle(s) {
+  return s>=85?'background:#00e5a018;color:#00e5a0;border:1px solid #00e5a040'
+    : s>=65?'background:#ffb34718;color:#ffb347;border:1px solid #ffb34740'
+    : 'background:#ff6b6b18;color:#ff6b6b;border:1px solid #ff6b6b40';
+}
+function buildGrid(id, fn) {
+  const el = document.getElementById(id); if(!el) return;
+  el.innerHTML = FOODS.map(f => `
+    <div class="food-card" onclick="${fn}('${f.id}')" id="${id}-${f.id}">
+      <div style="position:relative">
+        <img src="${f.img}" alt="${f.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80'">
+        <div class="food-score" style="${scoreStyle(f.score)}">${f.score}</div>
+      </div>
+      <div class="food-card-body">
+        <div class="food-card-name">${f.name}</div>
+        <div class="food-card-cal">${f.cal} kcal · ${f.cat}</div>
+      </div>
+    </div>`).join('');
+}
+function detectFromHome(id) { G('detect'); setTimeout(() => runDetect(id), 200); }
+
+// ═══════════════════════════════
+// STAGE CONFIGS (background working)
+// ═══════════════════════════════
+function getStageConfig(food) {
+  return [
+    {
+      id:'cnn', label:'🔷 ResNet-50 · Feature Extraction', col:'#7c6fff',
+      steps:['Loading pretrained ResNet-50 weights (25M params)','Forward pass: Conv1 → MaxPool → 4 residual blocks','Global Average Pooling: 7×7×2048 → 2048-dim','Projection head: Dense(2048→512) + L2 normalize','Feature vector extracted: 512 floats'],
+      code:[
+        {text:'model = ResNet50(weights="imagenet", include_top=False)', kw:'model', fn:'ResNet50'},
+        {text:`x = preprocess_input(img)  # normalize to [-1,1]`, cmt:'# normalize'},
+        {text:'features = model(x)  # shape: (1, 7, 7, 2048)', fn:'model'},
+        {text:'gap = GlobalAveragePooling2D()(features)  # (1, 2048)', fn:'GlobalAveragePooling2D'},
+        {text:'embedding = Dense(512, activation="linear")(gap)  # ✓', kw:'embedding', fn:'Dense'},
+      ]
+    },
+    {
+      id:'mlp', label:'🧠 MLP · Classification + Calorie Regression', col:'#00e5a0',
+      steps:['Dense(512→256) + BatchNorm + ReLU','Dense(256→128) + Dropout(0.4) + ReLU','Softmax head: 101 class probabilities','Regression head: 1 calorie estimate (linear)','Argmax → food class: '+food.name],
+      code:[
+        {text:'x = Dense(256)(embedding)', kw:'x', fn:'Dense'},
+        {text:'x = BatchNormalization()(x)', fn:'BatchNormalization'},
+        {text:'x = ReLU()(x) → Dropout(0.4)(x)', fn:'ReLU'},
+        {text:`logits = Dense(101)(x)  # food classes`, fn:'Dense'},
+        {text:`probs = Softmax()(logits)  # [${food.top5[0][1]}% ${food.name}...]`, fn:'Softmax'},
+      ]
+    },
+    {
+      id:'reg', label:'⚖️ Regularization · L2 + Dropout Applied', col:'#ffb347',
+      steps:['L2 weight decay: λ=0.0001 on all Dense layers','Dropout(0.4) mask applied to hidden layer 2','BatchNorm running mean/variance updated','Effective ensemble: 2^128 sub-networks sampled','Weights constrained: ||w||₂ penalized'],
+      code:[
+        {text:'kernel_reg = l2(0.0001)  # weight decay', kw:'kernel_reg', fn:'l2'},
+        {text:'mask = Bernoulli(1−0.4)  # dropout mask', kw:'mask', fn:'Bernoulli'},
+        {text:'h2 = h2 * mask / 0.6  # inverted dropout', kw:'h2'},
+        {text:'total_loss = ce_loss + λ·||W||²', kw:'total_loss'},
+        {text:'optimizer.minimize(total_loss)  # Adam step', fn:'optimizer.minimize'},
+      ]
+    },
+    {
+      id:'lstm', label:'🔁 LSTM · Daily Meal Context', col:'#ff6b6b',
+      steps:['Loading meal sequence: [breakfast, lunch, snack, ...]','Encoding each food as embedding vector xₜ','LSTM forward pass: hₜ = f(hₜ₋₁, xₜ)','Cell state Cₜ encodes cumulative nutrition','Context vector → calorie budget recommendation'],
+      code:[
+        {text:'sequence = meal_embeddings[:t]  # history', kw:'sequence'},
+        {text:'h, C = lstm_cell(x_t, h_prev, C_prev)', kw:'h, C', fn:'lstm_cell'},
+        {text:'forget = σ(Wf · [h,x] + bf)  # erase old', kw:'forget'},
+        {text:'cell_update = tanh(Wc · [h,x] + bc)', kw:'cell_update'},
+        {text:`C_t = forget*C_prev + input_g*cell_update  # ✓`, kw:'C_t'},
+      ]
+    },
+    {
+      id:'ae', label:'🗜️ Autoencoder · Latent Embedding', col:'#f06292',
+      steps:['Encoder: 512 → 256 → 128 → 32 (latent)','VAE reparameterize: z = μ + σ·ε','L2 distance to food cluster centroids','Nearest neighbors: similar foods found','Decoder: 32 → 128 → 256 → 512 reconstructed'],
+      code:[
+        {text:'mu, log_var = encoder(embedding)  # VAE', kw:'mu, log_var', fn:'encoder'},
+        {text:'z = mu + exp(log_var/2) * randn()  # reparam', kw:'z'},
+        {text:'x_hat = decoder(z)  # reconstruct', kw:'x_hat', fn:'decoder'},
+        {text:`L = MSE(x, x_hat) + β*KL(q||p)`, kw:'L'},
+        {text:`latent = z  # 32-dim food fingerprint ✓`, kw:'latent'},
+      ]
+    }
+  ];
+}
+
+// ═══════════════════════════════
+// INFERENCE
+// ═══════════════════════════════
+function runDetect(id) {
+  const f = FOODS.find(x => x.id===id); if(!f) return;
+  selFood = f;
+  document.querySelectorAll('#detect-grid .food-card').forEach(el => el.classList.toggle('selected', el.id.endsWith(id)));
+  document.getElementById('det-panel').style.display = 'block';
+  document.getElementById('det-hero-img').src = f.img;
+  document.getElementById('det-hero-name').textContent = f.name;
+  document.getElementById('det-hero-sub').textContent = f.cat + ' · ' + f.cal + ' kcal/100g · Health score: ' + f.score + '/100';
+  document.getElementById('results-card').style.display = 'none';
+
+  const stages = getStageConfig(f);
+  const container = document.getElementById('det-stages');
+  container.innerHTML = stages.map(s => `
+    <div id="stage-${s.id}" class="stage-item" style="opacity:0.4">
+      <div class="stage-header">
+        <div class="stage-name"><span>${s.label}</span></div>
+        <span class="stage-status" id="ss-${s.id}" style="color:var(--text3)">waiting</span>
+      </div>
+      <div class="stage-progress"><div class="stage-bar" id="sb-${s.id}" style="width:0%;background:${s.col}"></div></div>
+      <div class="bg-work" id="bw-${s.id}">
+        <div class="bg-work-title">Background operations</div>
+        <div id="bw-steps-${s.id}"></div>
+        <div style="height:8px"></div>
+        <div class="bg-work-title">Code executing</div>
+        <div id="bw-code-${s.id}"></div>
+      </div>
+    </div>`).join('');
+
+  stages.forEach((s, i) => {
+    setTimeout(() => runStage(s, i === stages.length-1 ? () => showResults(f) : null), i * 900);
+  });
+  setTimeout(() => document.getElementById('det-panel').scrollIntoView({behavior:'smooth',block:'start'}), 150);
+}
+
+function runStage(s, onDone) {
+  const el = document.getElementById('stage-'+s.id);
+  const bar = document.getElementById('sb-'+s.id);
+  const status = document.getElementById('ss-'+s.id);
+  const bw = document.getElementById('bw-'+s.id);
+  const stepsEl = document.getElementById('bw-steps-'+s.id);
+  const codeEl = document.getElementById('bw-code-'+s.id);
+
+  el.style.opacity = '1';
+  el.classList.add('running');
+  status.textContent = 'running…';
+  status.style.color = s.col;
+  bw.classList.add('open');
+
+  // Animate steps
+  s.steps.forEach((step, idx) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.style.cssText = `font-size:11px;color:var(--text3);padding:2px 0;display:flex;gap:6px;align-items:center;opacity:0;transition:opacity 0.3s`;
+      div.innerHTML = `<span style="color:${s.col};font-size:9px">▶</span>${step}`;
+      stepsEl.appendChild(div);
+      setTimeout(() => div.style.opacity = '1', 30);
+    }, idx * 120);
+  });
+
+  // Animate code
+  s.code.forEach((line, idx) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.style.cssText = `font-family:monospace;font-size:10px;padding:2px 0;opacity:0;transition:all 0.3s;transform:translateX(-6px);color:var(--text3)`;
+      div.innerHTML = formatCode(line.text);
+      codeEl.appendChild(div);
+      setTimeout(() => { div.style.opacity = '1'; div.style.transform = 'none'; }, 30);
+    }, idx * 140);
+  });
+
+  // Progress bar
+  let p = 0;
+  const iv = setInterval(() => {
+    p += 3;
+    bar.style.width = Math.min(p, 100) + '%';
+    if(p >= 100) {
+      clearInterval(iv);
+      status.textContent = '✓ done';
+      status.style.color = s.col;
+      el.classList.remove('running');
+      el.classList.add('done');
+      if(onDone) setTimeout(onDone, 300);
+    }
+  }, 22);
+}
+
+function formatCode(text) {
+  return text
+    .replace(/(def |class |import |from |return |lambda )(\w+)/g, '<span style="color:#7c6fff">$1</span><span style="color:#00e5a0">$2</span>')
+    .replace(/("[^"]*")/g, '<span style="color:#ff6b6b">$1</span>')
+    .replace(/(#[^\n]*)/g, '<span style="color:#5a5a70;font-style:italic">$1</span>')
+    .replace(/\b(\d+\.?\d*)\b/g, '<span style="color:#ffb347">$1</span>');
+}
+
+function showResults(f) {
+  const rc = document.getElementById('results-card');
+  rc.style.display = 'block';
+  rc.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  document.getElementById('res-img').src = f.img;
+  document.getElementById('res-name').textContent = f.name;
+  document.getElementById('res-meta').textContent = `Confidence: ${f.top5[0][1]}% · ResNet-50 + MLP · ${f.cat}`;
+  document.getElementById('res-cal').textContent = f.cal;
+  document.getElementById('res-tags').innerHTML = f.tags.map(t => `<span class="badge" style="background:rgba(255,255,255,0.05);color:var(--text3);border:1px solid var(--border);font-size:9px">${t}</span>`).join('');
+
+  const macroData = [['Protein',f.protein,'g','#7c6fff'],['Carbs',f.carbs,'g','#ffb347'],['Fat',f.fat,'g','#ff6b6b'],['Fiber',f.fiber,'g','#00e5a0'],['Sugar',f.sugar,'g','#f06292'],['Sodium',f.sodium,'mg','#4fc3f7']];
+  document.getElementById('res-macros').innerHTML = macroData.map(([l,v,u,c]) => `<div class="macro-item"><div class="macro-val" style="color:${c}">${v}</div><div class="macro-lbl">${l}</div><div class="macro-unit">${u}</div></div>`).join('');
+
+  document.getElementById('res-top5').innerHTML = f.top5.map(([n,v,c]) => `<div class="top5-bar"><div class="top5-row"><span style="color:var(--text2)">${n}</span><span style="font-weight:600;color:${c}">${v.toFixed(1)}%</span></div><div class="bar-bg"><div class="bar-fill" style="width:${v}%;background:${c}"></div></div></div>`).join('');
+
+  const consumed = (mealLog.reduce((a,b)=>a+b.cal,0) + f.cal);
+  const pct = Math.min(100, consumed/2000*100);
+  document.getElementById('daily-bar').style.width = pct + '%';
+  document.getElementById('daily-bar').style.background = pct>90?'#ff6b6b':pct>70?'#ffb347':'#00e5a0';
+  document.getElementById('daily-label').textContent = `${consumed} kcal consumed today`;
+  document.getElementById('daily-pct').textContent = Math.round(pct) + '%';
+  const rem = 2000 - consumed;
+  document.getElementById('lstm-msg').textContent = rem > 0
+    ? `LSTM context: ${mealLog.reduce((a,b)=>a+b.cal,0)} kcal before this meal. ${rem} kcal remaining. ${rem<300?'⚠️ Very light snack only.':rem<600?'Light meal recommended.':'On track — balanced dinner fits your goal.'}`
+    : '⚠️ Daily calorie target reached. Rest well and restart fresh tomorrow.';
+}
+
+function addToLog() {
+  if(!selFood) return;
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  mealLog.push({...selFood, time: t});
+  G('health');
+}
+
+// ═══════════════════════════════
+// HEALTH
+// ═══════════════════════════════
+function calcBMI() {
+  const h = parseInt(document.getElementById('h-ht')?.value||170)/100;
+  const w = parseInt(document.getElementById('h-wt')?.value||70);
+  const age = parseInt(document.getElementById('h-age')?.value||25);
+  const gen = document.getElementById('h-gen')?.value||'m';
+  const act = parseFloat(document.getElementById('h-act')?.value||1.55);
+  if(document.getElementById('v-ht')) document.getElementById('v-ht').textContent = Math.round(h*100);
+  if(document.getElementById('v-wt')) document.getElementById('v-wt').textContent = w;
+  if(document.getElementById('v-age')) document.getElementById('v-age').textContent = age;
+  const bmi = w/(h*h);
+  const bmr = gen==='m' ? 88.36+(13.4*w)+(4.8*h*100)-(5.7*age) : 447.6+(9.2*w)+(3.1*h*100)-(4.3*age);
+  const tdee = Math.round(bmr*act);
+  if(document.getElementById('bmi-val')) document.getElementById('bmi-val').textContent = bmi.toFixed(1);
+  if(document.getElementById('bmr-val')) document.getElementById('bmr-val').textContent = Math.round(bmr);
+  if(document.getElementById('tdee-val')) document.getElementById('tdee-val').textContent = tdee;
+  const pct = Math.min(97, Math.max(3, (bmi-14)/22*100));
+  if(document.getElementById('bmi-ptr')) document.getElementById('bmi-ptr').style.left = pct + '%';
+  const [cat,col,msg] = bmi<18.5?['Underweight','#4fc3f7','Increase caloric intake with nutrient-dense foods. Target +300–500 kcal/day.']
+    :bmi<25?['Normal weight','#00e5a0','Excellent! Maintain with balanced diet and regular activity.']
+    :bmi<30?['Overweight','#ffb347','Moderate deficit of 300–500 kcal/day + 150 min exercise/week recommended.']
+    :['Obese','#ff6b6b','Medical nutrition guidance recommended. Consult a healthcare provider.'];
+  if(document.getElementById('bmi-msg')) { document.getElementById('bmi-msg').textContent = `${cat} (BMI ${bmi.toFixed(1)}) — ${msg}`; document.getElementById('bmi-msg').style.borderLeftColor = col; }
+}
+
+function renderMealLog() {
+  const el = document.getElementById('meal-log'); if(!el) return;
+  if(!mealLog.length) { el.innerHTML = '<div style="color:var(--text3);font-size:12px;text-align:center;padding:20px">No meals logged yet.</div>'; return; }
+  el.innerHTML = mealLog.map(f => `<div class="meal-log-item"><img class="meal-log-img" src="${f.img}" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&q=80'"><div><div class="meal-log-name">${f.name}</div><div class="meal-log-time">${f.time} · ${f.cat}</div></div><div class="meal-log-cal">${f.cal}</div></div>`).join('');
+  const total = mealLog.reduce((a,b)=>a+b.cal,0);
+  document.getElementById('log-total').textContent = total + ' kcal';
+  const pct = Math.min(100,total/2000*100);
+  document.getElementById('log-bar').style.width = pct + '%';
+  document.getElementById('log-bar').style.background = pct>90?'#ff6b6b':pct>70?'#ffb347':'#00e5a0';
+}
+
+function renderHealthRecs() {
+  const el = document.getElementById('health-recs'); if(!el) return;
+  const total = mealLog.reduce((a,b)=>a+b.cal,0);
+  const protein = mealLog.reduce((a,b)=>a+b.protein,0);
+  const sodium = mealLog.reduce((a,b)=>a+b.sodium,0);
+  const fiber = mealLog.reduce((a,b)=>a+b.fiber,0);
+  const recs = [
+    {icon:'🔥',t:'Calorie balance',b:total===0?'Log meals to see personalized guidance.':total>2000?`Exceeded by ${total-2000} kcal. Go lighter tomorrow.`:`${2000-total} kcal remaining. You're on track!`,c:'#00e5a0'},
+    {icon:'💪',t:'Protein intake',b:protein===0?'Target 1.6–2.2g/kg body weight for muscle maintenance.':`${protein}g logged. Target ~126g/day (70kg). ${protein<80?'Add: chicken, fish, legumes.':'Great intake!'}`,c:'#7c6fff'},
+    {icon:'🧂',t:'Sodium',b:sodium===0?'WHO recommends <2000mg/day.':`${sodium}mg logged. ${sodium>1500?'⚠️ High — reduce processed foods.':'Good. Stay under 2000mg.'}`,c:sodium>1500?'#ff6b6b':'#ffb347'},
+    {icon:'🌾',t:'Fibre goals',b:fiber===0?'Aim for 25–30g/day from veg, legumes, whole grains.':`${fiber.toFixed(1)}g logged. ${fiber<15?'Boost with: lentils, broccoli, oats.':'Great fibre intake!'}`,c:'#ffb347'},
+    {icon:'💧',t:'Hydration',b:'Drink 2–2.5L water daily. +500ml per 30 min of exercise. Water aids metabolism and nutrient absorption.',c:'#4fc3f7'},
+    {icon:'🏃',t:'Physical activity',b:'WHO recommends 150 min moderate exercise/week. 30 min brisk walk burns ~150 kcal. Resistance training 2×/week.',c:'#00e5a0'},
+    {icon:'😴',t:'Sleep & hunger hormones',b:'7–9h sleep regulates ghrelin (+hunger) and leptin (+satiety). Poor sleep → +300 kcal/day intake on average.',c:'#7c6fff'},
+    {icon:'🍽️',t:'Meal timing',b:'Front-load calories: larger breakfast keeps you satiated. Avoid eating 2h before sleep. 3–4h gaps between meals.',c:'#ffb347'},
+  ];
+  el.innerHTML = recs.map(r => `<div class="rec"><div class="rec-icon">${r.icon}</div><div><div class="rec-t" style="color:${r.c}">${r.t}</div><div class="rec-b">${r.b}</div></div></div>`).join('');
+}
+
+function renderMicroTrack() {
+  const el = document.getElementById('micro-track'); if(!el) return;
+  const n = mealLog.length;
+  const micros = [
+    {name:'Vitamin C',target:90,val:Math.min(90,n*22),unit:'mg',col:'#ff6b6b'},
+    {name:'Iron',target:18,val:Math.min(18,n*3.5),unit:'mg',col:'#ffb347'},
+    {name:'Calcium',target:1000,val:Math.min(1000,n*185),unit:'mg',col:'#7c6fff'},
+    {name:'Vitamin D',target:600,val:Math.min(600,n*90),unit:'IU',col:'#4fc3f7'},
+    {name:'Potassium',target:3500,val:Math.min(3500,n*530),unit:'mg',col:'#00e5a0'},
+    {name:'Magnesium',target:400,val:Math.min(400,n*60),unit:'mg',col:'#f06292'},
+  ];
+  el.innerHTML = micros.map(m => {
+    const pct = Math.round(m.val/m.target*100);
+    return `<div class="micro-row"><div class="micro-header"><span>${m.name}</span><span>${Math.round(m.val)}/${m.target}${m.unit} (${pct}%)</span></div><div class="micro-bar"><div class="micro-fill" style="width:${pct}%;background:${m.col}"></div></div></div>`;
+  }).join('');
+}
+
+function drawMacroChart() {
+  const c = document.getElementById('macro-c'); if(!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.offsetWidth || 400; c.width = W * devicePixelRatio; c.height = 150 * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  ctx.clearRect(0,0,W,150);
+  if(!mealLog.length) {
+    ctx.fillStyle = '#5a5a70'; ctx.font = '12px "DM Sans",system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Log meals to see macro breakdown', W/2, 80); return;
+  }
+  const p = mealLog.reduce((a,b)=>a+b.protein,0);
+  const carbs = mealLog.reduce((a,b)=>a+b.carbs,0);
+  const fat = mealLog.reduce((a,b)=>a+b.fat,0);
+  const cals = [p*4, carbs*4, fat*9]; const total = cals.reduce((a,b)=>a+b)||1;
+  const cols = ['#7c6fff','#ffb347','#ff6b6b']; const lbls = ['Protein','Carbs','Fat'];
+  let start = -Math.PI/2;
+  const cx = 65, cy = 72, r = 52;
+  cals.forEach((v,i) => {
+    const angle = v/total*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+angle); ctx.closePath();
+    ctx.fillStyle = cols[i]; ctx.fill(); start += angle;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,30,0,Math.PI*2);
+  ctx.fillStyle = '#1e1e2a'; ctx.fill();
+  ctx.fillStyle = '#f0f0f8'; ctx.font = '500 13px "Syne",system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(Math.round(total), cx, cy+4); ctx.font = '9px "DM Sans",system-ui'; ctx.fillStyle = '#5a5a70';
+  ctx.fillText('kcal', cx, cy+16);
+  const bx = 140;
+  lbls.forEach((l,i) => {
+    const pct = Math.round(cals[i]/total*100);
+    const y = 25 + i*38;
+    ctx.fillStyle = cols[i]; ctx.fillRect(bx,y,10,10);
+    ctx.fillStyle = '#f0f0f8'; ctx.font = '11px "DM Sans",system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(l, bx+16, y+9);
+    ctx.fillStyle = '#9090a8'; ctx.font = '10px "DM Sans",system-ui';
+    ctx.fillText(`${Math.round([p,carbs,fat][i])}g · ${pct}%`, bx+16, y+21);
+    ctx.fillStyle = '#1e1e2a'; ctx.fillRect(bx+95,y,W-bx-105,7);
+    ctx.fillStyle = cols[i]; ctx.fillRect(bx+95,y,Math.round((W-bx-105)*pct/100),7);
+  });
+  const ms = document.getElementById('macro-summary');
+  if(ms) ms.innerHTML = [['Protein',Math.round(p)+'g','#7c6fff'],['Carbs',Math.round(carbs)+'g','#ffb347'],['Fat',Math.round(fat)+'g','#ff6b6b'],['Fiber',mealLog.reduce((a,b)=>a+b.fiber,0).toFixed(1)+'g','#00e5a0'],['Sugar',mealLog.reduce((a,b)=>a+b.sugar,0)+'g','#f06292'],['Sodium',mealLog.reduce((a,b)=>a+b.sodium,0)+'mg','#4fc3f7']].map(([l,v,c])=>`<div class="macro-item"><div class="macro-val" style="color:${c}">${v}</div><div class="macro-lbl">${l}</div></div>`).join('');
+}
+
+// ═══════════════════════════════
+// MLP
+// ═══════════════════════════════
+function mlpT(t) {
+  ['arch','fwd','bp','act','uat'].forEach(x => {
+    document.getElementById('mlp-'+x).style.display = x===t?'block':'none';
+    document.getElementById('mt-'+x).classList.toggle('act', x===t);
+  });
+  if(t==='fwd') setTimeout(drawFwd,80);
+  if(t==='act') setTimeout(drawAct,80);
+  if(t==='uat') setTimeout(drawUAT,80);
+  if(t==='bp') setTimeout(drawBP,80);
+  if(t==='arch') setTimeout(drawLayerCode,80);
+}
+const layerD = [
+  'Input: receives 512-dim ResNet-50 embedding. Each float encodes a learned visual pattern — edges, colours, textures extracted by 50 conv layers.\n\nCode: x = resnet_output  # shape (batch, 512)',
+  'Hidden 1 (512→256): Dense matrix multiply + bias, then BatchNorm normalises activations (μ→0, σ→1), then ReLU kills negatives.\n\nParams: 512×256 + 256 = 131,328\nCode: x = ReLU(BN(Dense(256)(x)))',
+  'Hidden 2 (256→128): Dropout(0.4) randomly zeros 40% of neurons each forward pass during training. Forces redundant representations.\n\nParams: 256×128 + 128 = 32,896\nCode: x = ReLU(Dropout(0.4)(Dense(128)(x)))',
+  'Output dual-head: Softmax → 101 food class probabilities (sum=1). Linear regression → 1 calorie estimate. Multi-task loss: L = 0.7·CE + 0.3·MSE.\n\nCode: probs=Softmax(Dense(101)(x)); cal=Dense(1)(x)'
+];
+let selLayer = 0;
+function selL(i) {
+  selLayer = i;
+  document.querySelectorAll('.arch-layer').forEach((el,j) => el.classList.toggle('act-l', j===i));
+  document.getElementById('layer-det').textContent = layerD[i];
+  drawLayerCode();
+}
+function drawLayerCode() {
+  const el = document.getElementById('layer-code'); if(!el) return;
+  const codes = [
+    `<span style="color:#7c6fff">def</span> <span style="color:#00e5a0">input_layer</span>(x):\n  <span style="color:#5a5a70"># 512-dim embedding from ResNet-50</span>\n  x = tf.cast(x, tf.float32)\n  x = l2_normalize(x, axis=<span style="color:#ffb347">-1</span>)\n  <span style="color:#7c6fff">return</span> x  <span style="color:#5a5a70"># shape: (batch, 512)</span>`,
+    `<span style="color:#7c6fff">def</span> <span style="color:#00e5a0">hidden_1</span>(x):\n  x = Dense(<span style="color:#ffb347">256</span>, kernel_regularizer=l2(<span style="color:#ffb347">1e-4</span>))(x)\n  x = BatchNormalization()(x)  <span style="color:#5a5a70"># μ→0, σ→1</span>\n  <span style="color:#7c6fff">return</span> ReLU()(x)`,
+    `<span style="color:#7c6fff">def</span> <span style="color:#00e5a0">hidden_2</span>(x):\n  x = Dense(<span style="color:#ffb347">128</span>, kernel_regularizer=l2(<span style="color:#ffb347">1e-4</span>))(x)\n  x = Dropout(<span style="color:#ffb347">0.4</span>)(x, training=True)\n  <span style="color:#7c6fff">return</span> ReLU()(x)`,
+    `<span style="color:#7c6fff">def</span> <span style="color:#00e5a0">output_head</span>(x):\n  logits = Dense(<span style="color:#ffb347">101</span>)(x)  <span style="color:#5a5a70"># 101 food classes</span>\n  probs  = Softmax()(logits)\n  cal    = Dense(<span style="color:#ffb347">1</span>)(x)  <span style="color:#5a5a70"># calorie regression</span>\n  <span style="color:#7c6fff">return</span> probs, cal`
+  ];
+  el.innerHTML = `<pre style="white-space:pre-wrap;line-height:1.7">${codes[selLayer]}</pre>`;
+}
+function drawFwd() {
+  const c = document.getElementById('fwd-c'); if(!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.offsetWidth||400, H = 180;
+  c.width = W*devicePixelRatio; c.height = H*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,H);
+  const layers=[5,6,5,4], lx=[50,W*.33,W*.66,W-50], cols=['#7c6fff','#00e5a0','#ffb347','#ff6b6b'];
+  layers.forEach((n,li) => {
+    const ys = Array.from({length:n},(_,i)=>25+(i*(H-50))/(n-1||1));
+    if(li>0){const pn=layers[li-1],pys=Array.from({length:pn},(_,i)=>25+(i*(H-50))/(pn-1||1));
+      ys.forEach(y=>pys.forEach(py=>{ctx.beginPath();ctx.moveTo(lx[li-1],py);ctx.lineTo(lx[li],y);ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=0.8;ctx.stroke();}));}
+    ys.forEach(y=>{ctx.beginPath();ctx.arc(lx[li],y,7,0,Math.PI*2);ctx.fillStyle=cols[li];ctx.globalAlpha=0.7;ctx.fill();ctx.globalAlpha=1;});
+    ctx.fillStyle=cols[li];ctx.font='9px system-ui';ctx.textAlign='center';
+    ctx.fillText(['Input\n512','Hidden 1\n256','Hidden 2\n128','Output\n101+1'][li].replace('\n',' '),lx[li],H-5);
+  });
+  const maths=['z=Wx+b → 512','z=W·h+b → BN → ReLU(z)','z=W·h+b → Drop → ReLU','Softmax(Wz) | linear(z)'];
+  document.getElementById('fwd-math').innerHTML = maths.map((m,i)=>`<span style="color:${cols[i]}">[L${i+1}] </span>${m}<br>`).join('');
+}
+function animFwd() {
+  drawFwd();
+  const c=document.getElementById('fwd-c'); if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.offsetWidth||400,H=180,layers=[5,6,5,4],lx=[50,W*.33,W*.66,W-50],cols=['#7c6fff','#00e5a0','#ffb347','#ff6b6b'];
+  let li=0;
+  const tick=()=>{
+    if(li>=layers.length)return;
+    const n=layers[li],ys=Array.from({length:n},(_,i)=>25+(i*(H-50))/(n-1||1));
+    ys.forEach(y=>{ctx.beginPath();ctx.arc(lx[li],y,11,0,Math.PI*2);ctx.fillStyle=cols[li];ctx.globalAlpha=0.9;ctx.fill();ctx.globalAlpha=1;});
+    li++;setTimeout(tick,220);
+  };tick();
+}
+function drawBP() {
+  const el = document.getElementById('bp-steps'); if(!el) return;
+  const steps = [
+    ['① Compute L_total = α·L_ce + β·L_mse','#ff6b6b'],
+    ['② ∂L/∂ŷ → output layer gradient','#ffb347'],
+    ['③ Chain: ∂L/∂h₂ = ∂L/∂ŷ·W₃ᵀ','#f06292'],
+    ['④ Chain: ∂L/∂h₁ = ∂L/∂h₂·W₂ᵀ','#7c6fff'],
+    ['⑤ Chain: ∂L/∂z = ∂L/∂h₁·W₁ᵀ','#4fc3f7'],
+    ['⑥ Adam: w -= α·m̂/√(v̂+ε)','#00e5a0']
+  ];
+  el.innerHTML = steps.map(([t,c])=>`<div style="padding:5px 8px;border-radius:6px;background:var(--bg3);font-size:10px;border-left:2px solid ${c};color:var(--text2)">${t}</div>`).join('');
+  const c=document.getElementById('bp-c'); if(!c)return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||200;
+  c.width=W*devicePixelRatio; c.height=100*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,100);
+  const losses=Array.from({length:40},(_,i)=>0.9*Math.exp(-i*0.08)+0.05+Math.random()*0.02);
+  ctx.strokeStyle='#00e5a0'; ctx.lineWidth=1.5; ctx.beginPath();
+  losses.forEach((v,i)=>{const x=i*(W-20)/39+10,y=10+(1-v)*75;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  ctx.fillStyle='#5a5a70';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText('Loss ↓ over epochs',W/2,96);
+}
+function drawAct() {
+  const fn=document.getElementById('act-sel')?.value||'relu';
+  const c=document.getElementById('act-c'); if(!c) return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio; c.height=130*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,130);
+  ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.moveTo(0,65);ctx.lineTo(W,65);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,130);ctx.stroke();
+  const fns={relu:x=>Math.max(0,x),sigmoid:x=>1/(1+Math.exp(-x)),tanh:x=>Math.tanh(x),leaky:x=>x>0?x:0.1*x,elu:x=>x>0?x:Math.exp(x)-1,swish:x=>x/(1+Math.exp(-x))};
+  const descs={
+    relu:'f(x)=max(0,x) · Simplest non-linearity · Fast to compute · Can suffer dying neurons (gradient=0 for x<0) · Default choice for hidden layers',
+    sigmoid:'f(x)=1/(1+e⁻ˣ) · Squashes to (0,1) · Saturates at extremes (vanishing gradient) · Used in LSTM gates',
+    tanh:'f(x)=tanh(x) · Zero-centred, squashes to (−1,1) · Better than sigmoid for hidden layers · Used in LSTM cell state',
+    leaky:'f(x)=x if x>0 else 0.1x · Small negative gradient fixes dying ReLU · No saturation',
+    elu:'f(x)=x if x>0 else eˣ−1 · Smooth negative region · Zero-centred outputs · Faster convergence than ReLU',
+    swish:'f(x)=x·σ(x) · Self-gated, non-monotonic · Often outperforms ReLU · Used in EfficientNet/MobileNetV3'
+  };
+  document.getElementById('act-desc').textContent = descs[fn];
+  const grad = ctx.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,'rgba(124,111,255,0.1)'); grad.addColorStop(1,'rgba(0,229,160,0.1)');
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  for(let px=0;px<W;px++){const x=(px/W-0.5)*8,y=fns[fn](x),py=65-y*45;px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+  ctx.lineTo(W,65);ctx.lineTo(0,65);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#00e5a0';ctx.lineWidth=2;ctx.beginPath();
+  for(let px=0;px<W;px++){const x=(px/W-0.5)*8,y=fns[fn](x),py=65-y*45;px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.stroke();
+}
+function drawUAT() {
+  const n=parseInt(document.getElementById('uat-n')?.value||6); document.getElementById('uat-nv').textContent=n;
+  const c=document.getElementById('uat-c'); if(!c)return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio;c.height=140*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,140);
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.moveTo(0,70);ctx.lineTo(W,70);ctx.stroke();
+  const target=x=>Math.sin(x*2)*0.5+Math.sin(x*5)*0.25+Math.cos(x*3)*0.3;
+  const ws=Array.from({length:n},()=>({a:Math.random()*4-2,b:Math.random()*2*Math.PI,c:(Math.random()-0.5)*0.8}));
+  const approx=x=>ws.reduce((s,w)=>s+w.c*Math.max(0,Math.sin(w.a*x+w.b)),0);
+  ctx.strokeStyle='rgba(124,111,255,0.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();
+  for(let px=0;px<W;px++){const x=(px/W-0.5)*6,py=70-target(x)*50;px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.stroke();
+  ctx.setLineDash([]);ctx.strokeStyle='#00e5a0';ctx.lineWidth=2;ctx.beginPath();
+  for(let px=0;px<W;px++){const x=(px/W-0.5)*6,py=70-approx(x)*50;px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.stroke();
+  ctx.fillStyle='rgba(124,111,255,0.6)';ctx.font='9px system-ui';ctx.fillText('Target function (dashed)',8,14);
+  ctx.fillStyle='#00e5a0';ctx.fillText(`MLP approximation (${n} neurons)`,8,26);
+}
+
+// ═══════════════════════════════
+// REGULARIZATION
+// ═══════════════════════════════
+function regT(t){
+  ['l1','l2','drop','early','cmp'].forEach(x=>{document.getElementById('reg-'+x).style.display=x===t?'block':'none';document.getElementById('rt-'+x).classList.toggle('act',x===t);});
+  if(t==='l1'||t==='l2')setTimeout(()=>drawReg(t),80);
+  if(t==='drop')setTimeout(drawDrop,80);
+  if(t==='early')setTimeout(drawEarly,80);
+}
+const baseW=[0.92,-0.45,0.78,0.15,-0.67,0.83,-0.31,0.55,-0.72,0.44,0.91,-0.28];
+function drawReg(type){
+  const isL2=type==='l2';
+  const lam=parseFloat(document.getElementById(type+'-lam')?.value||0.15);
+  if(document.getElementById(type+'-v')) document.getElementById(type+'-v').textContent=lam.toFixed(2);
+  const c=document.getElementById(type+'-c'); if(!c)return;
+  const ctx=c.getContext('2d');const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio;c.height=160*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,160);
+  const n=baseW.length,bw=Math.floor((W-40)/n-4),mid=90;
+  baseW.forEach((w,i)=>{
+    const reg=isL2?w/(1+lam*12):(Math.abs(w)>lam?w-Math.sign(w)*lam:0);
+    const x=20+i*((W-40)/n);
+    ctx.fillStyle='rgba(124,111,255,0.25)';ctx.fillRect(x,mid-Math.abs(w)*60,bw,Math.abs(w)*60);
+    if(Math.abs(reg)>0.01){ctx.fillStyle=isL2?'#00e5a0':'#ffb347';ctx.fillRect(x+2,mid-Math.abs(reg)*60,bw-4,Math.abs(reg)*60);}
+    else{ctx.fillStyle='rgba(255,255,255,0.08)';ctx.fillRect(x+2,mid-3,bw-4,6);}
+    ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.strokeRect(x,mid-Math.abs(w)*60,bw,Math.abs(w)*60);
+  });
+  ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();
+  ctx.fillStyle='rgba(124,111,255,0.7)';ctx.font='9px system-ui';ctx.textAlign='left';ctx.fillText('Purple=original',8,150);
+  ctx.fillStyle=isL2?'#00e5a0':'#ffb347';ctx.fillText(isL2?'Green=after L2 decay':'Amber=after L1 sparse (gray=zeroed)',100,150);
+}
+function drawDrop(){
+  const r=parseFloat(document.getElementById('drop-r')?.value||0.4);
+  if(document.getElementById('drop-v')) document.getElementById('drop-v').textContent=r.toFixed(2);
+  const el=document.getElementById('drop-net'); if(!el)return;
+  const layers=[6,8,8,4];
+  let html='<div style="display:flex;justify-content:center;gap:14px;padding:8px 0;align-items:flex-end">';
+  layers.forEach((n,li)=>{
+    html+=`<div style="display:flex;flex-direction:column;gap:5px;align-items:center">`;
+    for(let j=0;j<n;j++){
+      const d=li>0&&li<layers.length-1&&Math.random()<r;
+      html+=`<div style="width:20px;height:20px;border-radius:50%;border:1.5px solid ${d?'rgba(255,255,255,0.1)':'#00e5a0'};background:${d?'rgba(255,255,255,0.03)':'rgba(0,229,160,0.15)'};opacity:${d?0.2:1};transition:all 0.3s"></div>`;
+    }
+    html+=`<div style="font-size:9px;color:var(--text3);margin-top:3px">${n}</div></div>`;
+  });
+  html+='</div>';el.innerHTML=html;
+}
+function drawEarly(){
+  const pat=parseInt(document.getElementById('es-pat')?.value||5);
+  if(document.getElementById('es-pv')) document.getElementById('es-pv').textContent=pat;
+  const c=document.getElementById('early-c'); if(!c)return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio;c.height=160*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,160);
+  const E=60,best=22,pad={l:36,r:14,t:14,b:28};
+  const tL=Array.from({length:E},(_,i)=>0.85*Math.exp(-i*0.06)+0.05+Math.random()*0.015);
+  const vL=Array.from({length:E},(_,i)=>{const e=i-best;return e<0?0.9*Math.exp(-i*0.055)+0.12+Math.random()*0.02:0.22+e*0.007+Math.random()*0.02;});
+  const tx=i=>pad.l+i*(W-pad.l-pad.r)/(E-1),ty=v=>pad.t+(1-v)*(160-pad.t-pad.b);
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,160-pad.b);ctx.lineTo(W-pad.r,160-pad.b);ctx.stroke();
+  ctx.strokeStyle='#7c6fff';ctx.lineWidth=1.5;ctx.beginPath();tL.forEach((v,i)=>i===0?ctx.moveTo(tx(i),ty(v)):ctx.lineTo(tx(i),ty(v)));ctx.stroke();
+  ctx.strokeStyle='#ff6b6b';ctx.lineWidth=1.5;ctx.beginPath();vL.forEach((v,i)=>i===0?ctx.moveTo(tx(i),ty(v)):ctx.lineTo(tx(i),ty(v)));ctx.stroke();
+  ctx.strokeStyle='#00e5a0';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx(best),pad.t);ctx.lineTo(tx(best),160-pad.b);ctx.stroke();
+  ctx.strokeStyle='#ffb347';ctx.beginPath();ctx.moveTo(tx(best+pat),pad.t);ctx.lineTo(tx(best+pat),160-pad.b);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#00e5a0';ctx.font='9px system-ui';ctx.textAlign='left';ctx.fillText('Best val='+best,tx(best)+3,pad.t+10);
+  ctx.fillStyle='#ffb347';ctx.fillText('Stop@'+(best+pat),tx(best+pat)+3,pad.t+10);
+  ctx.fillStyle='#7c6fff';ctx.fillText('Train',pad.l+4,pad.t+10);ctx.fillStyle='#ff6b6b';ctx.fillText('Val',pad.l+30,pad.t+10);
+  ctx.fillStyle='#5a5a70';ctx.textAlign='center';ctx.fillText('Epochs',W/2,156);
+}
+
+// ═══════════════════════════════
+// CNN
+// ═══════════════════════════════
+function cnnT(t){
+  ['layers','conv','pool','skip','arch'].forEach(x=>{document.getElementById('cnn-'+x).style.display=x===t?'block':'none';document.getElementById('ct-'+x).classList.toggle('act',x===t);});
+  if(t==='layers')setTimeout(renderCNNLayers,80);
+  if(t==='conv')setTimeout(renderConv,80);
+  if(t==='pool')setTimeout(drawPools,80);
+  if(t==='skip')setTimeout(drawSkip,80);
+}
+function renderCNNLayers(){
+  const d=parseInt(document.getElementById('cnn-d')?.value||2);
+  const labels=['','Input 224×224','Conv1: edges','Conv2: textures','Conv3: shapes'];
+  if(document.getElementById('cnn-dv')) document.getElementById('cnn-dv').textContent=labels[d];
+  const container=document.getElementById('cnn-row'); if(!container)return;
+  const infos=['','Raw pixel values — 224×224×3 RGB tensor','After Conv1 (7×7, stride 2): horizontal/vertical edges, colour boundaries','After Conv2 residual block: corners, curves, texture gradients, blobs','After Conv3 residual block: complex shapes — circular pizza, rectangular grid, curved pasta'];
+  const mathTexts=['','input.shape=(224,224,3) → normalize→[-1,1]','Conv2D(64, 7×7, stride=2) → MaxPool(3×3) → 56×56×64','ResBlock×3: 128ch, 28×28 (stride=2 in first)','ResBlock×4: 256ch, 14×14 (stride=2 in first)'];
+  if(document.getElementById('cnn-info')) document.getElementById('cnn-info').textContent=infos[d];
+  if(document.getElementById('cnn-math')) document.getElementById('cnn-math').innerHTML=`<span style="color:#7c6fff">x</span> <span style="color:#5a5a70">=</span> <span style="color:#00e5a0">${mathTexts[d]}</span>`;
+  let html='';
+  for(let l=0;l<=d;l++){
+    const sz=Math.max(5,11-l*2);
+    html+=`<div class="feat-map"><div style="display:grid;grid-template-columns:repeat(${sz},8px);gap:1px">`;
+    for(let r=0;r<sz;r++)for(let cc=0;cc<sz;cc++){
+      const v=0.15+Math.random()*0.85;
+      const col=l===0?`hsl(${190+r*7+cc*5},50%,${30+v*45}%)` : l===1?`rgba(124,111,255,${0.2+v*0.75})` : l===2?`rgba(0,229,160,${0.15+v*0.8})` : `rgba(255,179,71,${0.15+v*0.8})`;
+      html+=`<div class="feat-cell" style="background:${col};width:8px;height:8px"></div>`;
+    }
+    html+=`</div><div style="font-size:9px;color:var(--text3);text-align:center;margin-top:4px">${l===0?'Input':['','Conv1','Conv2','Conv3'][l]}</div></div>`;
+    if(l<d) html+='<div style="align-self:center;color:var(--text3);font-size:13px;flex-shrink:0;padding:0 2px">→</div>';
+  }
+  container.innerHTML=html;
+}
+const KERNELS={edge:[[0,1,0],[1,-4,1],[0,1,0]],blur:[[1,2,1],[2,4,2],[1,2,1]].map(r=>r.map(v=>v/16)),sharp:[[0,-1,0],[-1,5,-1],[0,-1,0]],emboss:[[-2,-1,0],[-1,1,1],[0,1,2]],horiz:[[-1,-2,-1],[0,0,0],[1,2,1]]};
+const KDESCS={edge:'Laplacian edge detector: responds to all edges. Highlights pizza crust vs topping boundaries.',blur:'Gaussian smoothing: reduces high-frequency noise before deeper convolutions.',sharp:'Sharpening: enhances fine texture details — rice grains, sesame seeds, breadcrumbs.',emboss:'Directional relief: creates 3D texture effect, useful for identifying food surface topology.',horiz:'Sobel horizontal: detects plate rims, food layers (burger stacking), noodle strands.'};
+function renderConv(){
+  const t=document.getElementById('filt-t')?.value||'edge';
+  const k=KERNELS[t];
+  if(document.getElementById('conv-desc')) document.getElementById('conv-desc').textContent=KDESCS[t];
+  const ic=document.getElementById('inp-c'); if(!ic)return;
+  const ictx=ic.getContext('2d');ic.width=99;ic.height=99;
+  const inp=[];for(let r=0;r<9;r++){const row=[];for(let cc=0;cc<9;cc++)row.push(r<4?(200-r*15+Math.random()*20):(40+cc*10+Math.random()*20));inp.push(row);}
+  for(let r=0;r<9;r++)for(let cc=0;cc<9;cc++){const v=inp[r][cc];ictx.fillStyle=`rgb(${Math.round(v*.8+20)},${Math.round(v*.6+10)},${Math.round(v*.3)})`;ictx.fillRect(cc*11,r*11,10,10);}
+  const kc=document.getElementById('ker-c'); if(!kc)return;
+  const kctx=kc.getContext('2d');kc.width=42;kc.height=42;
+  const mn=Math.min(...k.flat()),mx=Math.max(...k.flat());
+  for(let r=0;r<3;r++)for(let cc=0;cc<3;cc++){const v=((k[r][cc]-mn)/(mx-mn||1))*200+30;kctx.fillStyle=`rgb(${Math.round(v*.4)},${Math.round(v*.6)},${Math.round(v)})`;kctx.fillRect(cc*14,r*14,13,13);}
+  const oc=document.getElementById('out-c'); if(!oc)return;
+  const octx=oc.getContext('2d');oc.width=77;oc.height=77;
+  for(let r=1;r<8;r++)for(let cc=0;cc<7;cc++){let s=0;for(let kr=0;kr<3;kr++)for(let kc2=0;kc2<3;kc2++)s+=inp[r+kr-1][cc+kc2]*k[kr][kc2];s=Math.max(0,Math.min(255,s));octx.fillStyle=`rgb(0,${Math.round(s*.9)},${Math.round(s*.5)})`;octx.fillRect((cc)*11,(r-1)*11,10,10);}
+}
+function drawPools(){
+  const data=[[200,180,60,50],[220,210,70,55],[90,85,230,220],[80,70,240,235]];
+  ['maxp','avgp'].forEach((id,isAvg)=>{
+    const c=document.getElementById(id+'-c'); if(!c)return;
+    const ctx=c.getContext('2d'); const W=c.offsetWidth||200;
+    c.width=W;c.height=90;ctx.clearRect(0,0,W,90);
+    const cs=13,pad=8;
+    for(let r=0;r<4;r++)for(let cc=0;cc<4;cc++){const v=data[r][cc];ctx.fillStyle=`rgba(124,111,255,${v/255*0.7+0.1})`;ctx.fillRect(pad+cc*cs,6+r*cs,cs-1,cs-1);ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='7px system-ui';ctx.textAlign='center';ctx.fillText(v,pad+cc*cs+cs/2-0.5,6+r*cs+9);}
+    ctx.fillStyle='#5a5a70';ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillText('→',pad+62,42);
+    const out=isAvg?[[202,59],[81,231]]:[[220,70],[90,240]];
+    const ox=pad+72;
+    for(let r=0;r<2;r++)for(let cc=0;cc<2;cc++){const v=out[r][cc];ctx.fillStyle=`rgba(0,229,160,${v/255*0.75+0.1})`;ctx.fillRect(ox+cc*20,10+r*20,19,19);ctx.fillStyle='rgba(255,255,255,0.9)';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(v,ox+cc*20+9.5,10+r*20+12);}
+  });
+}
+function drawSkip(){
+  const c=document.getElementById('skip-c'); if(!c)return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio;c.height=200*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,200);
+  const bx=60,by=60,bw=(W-120)/3-10,bh=60,gap=10;
+  const blocks=['Conv 3×3\nBN+ReLU','Conv 3×3\nBN','Add+ReLU'];
+  const cols=['rgba(124,111,255,0.2)','rgba(124,111,255,0.2)','rgba(0,229,160,0.2)'];
+  const bcols=['#7c6fff','#7c6fff','#00e5a0'];
+  blocks.forEach((lbl,i)=>{
+    const x=bx+i*(bw+gap);
+    ctx.fillStyle=cols[i];ctx.strokeStyle=bcols[i];ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(x,by,bw,bh,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#f0f0f8';ctx.font='10px "DM Sans",system-ui';ctx.textAlign='center';
+    const lines=lbl.split('\n');
+    lines.forEach((ln,li)=>ctx.fillText(ln,x+bw/2,by+24+li*16));
+    if(i<blocks.length-1){ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+bw,by+bh/2);ctx.lineTo(x+bw+gap,by+bh/2);ctx.stroke();ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillText('→',x+bw+gap/2-4,by+bh/2+4);}
+  });
+  // Skip connection arc
+  ctx.strokeStyle='#ffb347';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(bx,by+bh/2);ctx.lineTo(bx,by+bh+30);ctx.lineTo(bx+(bw+gap)*2+bw,by+bh+30);ctx.lineTo(bx+(bw+gap)*2+bw,by+bh/2);ctx.stroke();
+  ctx.setLineDash([]);ctx.fillStyle='#ffb347';ctx.font='10px "DM Sans",system-ui';ctx.textAlign='center';
+  ctx.fillText('Skip connection (identity shortcut)',W/2,by+bh+50);ctx.fillText('Output = F(x) + x',W/2,by+bh+66);
+  // Gradient annotation
+  ctx.fillStyle='#5a5a70';ctx.font='9px system-ui';
+  ctx.fillText('Without skip: ∂L/∂x = ∂L/∂F · ∂F/∂x  → may vanish',W/2,by+bh+100);
+  ctx.fillStyle='#00e5a0';ctx.fillText('With skip: ∂L/∂x = ∂L/∂F · (∂F/∂x + 1)  → always ≥ 1 ✓',W/2,by+bh+116);
+}
+
+// ═══════════════════════════════
+// LSTM
+// ═══════════════════════════════
+function lstmT(t){
+  ['rnn','cell','gates','seq'].forEach(x=>{document.getElementById('lstm-'+x).style.display=x===t?'block':'none';document.getElementById('lt-'+x).classList.toggle('act',x===t);});
+  if(t==='seq')setTimeout(drawLSTMSeq,80);
+}
+function drawLSTMSeq(){
+  const meals=[{n:'Breakfast',cal:320,col:'#00e5a0'},{n:'Lunch',cal:480,col:'#7c6fff'},{n:'Snack',cal:210,col:'#ffb347'},{n:'Dinner',cal:600,col:'#ff6b6b'}];
+  const container=document.getElementById('meal-seq-disp'); if(!container)return;
+  container.innerHTML=meals.map(m=>`<div style="padding:8px 12px;border-radius:8px;border:1px solid ${m.col}40;background:${m.col}12;font-size:10px;font-weight:500;color:${m.col};text-align:center">${m.n}<br><span style="font-size:9px;opacity:0.7">${m.cal} kcal</span></div>`).join('<div style="font-size:14px;color:var(--text3);align-self:center">→</div>');
+  const c=document.getElementById('lstm-seq-c'); if(!c)return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio;c.height=130*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,130);
+  const pad={l:30,r:10,t:10,b:25},mW=(W-pad.l-pad.r)/(meals.length+1);
+  const series=[
+    {col:'#ff6b6b',data:[0.9,0.7,0.85,0.6]},
+    {col:'#7c6fff',data:[0.3,0.7,0.5,0.8]},
+    {col:'#4fc3f7',data:[0.1,0.45,0.55,0.85]},
+    {col:'#00e5a0',data:[0.05,0.35,0.45,0.72]},
+  ];
+  series.forEach(s=>{
+    ctx.strokeStyle=s.col;ctx.lineWidth=1.5;ctx.beginPath();
+    s.data.forEach((v,i)=>{const x=pad.l+(i+0.5)*mW,y=pad.t+(1-v)*(130-pad.t-pad.b);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=s.col;ctx.fill();ctx.beginPath();ctx.moveTo(x,y);});
+    s.data.forEach((v,i)=>{const x=pad.l+(i+0.5)*mW,y=pad.t+(1-v)*(130-pad.t-pad.b);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  });
+  meals.forEach((m,i)=>{ctx.fillStyle=m.col;ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(m.n,pad.l+(i+0.5)*mW,128);});
+  ctx.fillStyle='#ff6b6b';ctx.font='9px system-ui';ctx.textAlign='left';ctx.fillText('f (forget)',4,18);
+  ctx.fillStyle='#7c6fff';ctx.fillText('i (input)',4,30);
+  ctx.fillStyle='#4fc3f7';ctx.fillText('C (cell)',4,42);
+  ctx.fillStyle='#00e5a0';ctx.fillText('h (hidden)',4,54);
+}
+
+// ═══════════════════════════════
+// AUTOENCODER
+// ═══════════════════════════════
+function aeT(t){
+  ['arch','types','vae','recon'].forEach(x=>{document.getElementById('ae-'+x).style.display=x===t?'block':'none';document.getElementById('at-'+x).classList.toggle('act',x===t);});
+  if(t==='vae')setTimeout(drawVAE,80);
+  if(t==='recon')setTimeout(()=>{drawRecon();},80);
+}
+function renderAE(){
+  const bn=parseInt(document.getElementById('ae-bn')?.value||16);
+  if(document.getElementById('ae-bnv')) document.getElementById('ae-bnv').textContent=bn;
+  if(document.getElementById('ae-info')) document.getElementById('ae-info').textContent=`Encoder: 512 → 256 → 128 → ${bn} dim. Decoder: ${bn} → 128 → 256 → 512. Compression ratio: ${Math.round(512/bn)}:1. Reconstruction loss: MSE(x, decoder(encoder(x)))`;
+  const el=document.getElementById('ae-diag'); if(!el)return;
+  const layers=[8,6,4,Math.max(1,Math.round(bn/4)),4,6,8];
+  const cols=['#7c6fff','#7c6fff','#7c6fff','#f06292','#00e5a0','#00e5a0','#00e5a0'];
+  const dims=['512','256','128',bn+'','128','256','512'];
+  let html='<div style="display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap;padding:8px 0">';
+  layers.forEach((n,li)=>{
+    html+=`<div style="display:flex;flex-direction:column;align-items:center;gap:2px">`;
+    for(let j=0;j<n;j++)html+=`<div style="width:12px;height:6px;border-radius:2px;background:${cols[li]};opacity:${li===3?1:0.5}"></div>`;
+    html+=`<div style="font-size:9px;color:var(--text3);margin-top:2px">${dims[li]}</div></div>`;
+    if(li<layers.length-1)html+='<div style="font-size:10px;color:var(--text3)">→</div>';
+  });
+  html+='</div><div style="text-align:center;font-size:10px;color:var(--text3)">◄── Encoder ──┤ Bottleneck ├── Decoder ──►</div>';
+  el.innerHTML=html;
+}
+function drawVAE(){
+  const c=document.getElementById('vae-c'); if(!c)return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio;c.height=200*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,200);
+  const clusters=[
+    {name:'Pizza/Flatbread',x:.24,y:.3,col:'#7c6fff',n:8},
+    {name:'Salads/Bowls',x:.72,y:.2,col:'#00e5a0',n:6},
+    {name:'Sushi/Fish',x:.68,y:.65,col:'#4fc3f7',n:6},
+    {name:'Burgers/Meat',x:.32,y:.7,col:'#ffb347',n:7},
+    {name:'Desserts',x:.78,y:.78,col:'#f06292',n:5},
+    {name:'Noodles/Pasta',x:.18,y:.62,col:'#ff6b6b',n:6},
+    {name:'Oats/Grains',x:.5,y:.3,col:'#00e5a0',n:4},
+  ];
+  clusters.forEach(cl=>{
+    ctx.beginPath();ctx.arc(cl.x*W,cl.y*200,28,0,Math.PI*2);
+    const grad=ctx.createRadialGradient(cl.x*W,cl.y*200,0,cl.x*W,cl.y*200,28);
+    grad.addColorStop(0,cl.col+'28');grad.addColorStop(1,'transparent');
+    ctx.fillStyle=grad;ctx.fill();
+    for(let i=0;i<cl.n;i++){
+      const rx=cl.x*W+(Math.random()-.5)*46,ry=cl.y*200+(Math.random()-.5)*40;
+      ctx.beginPath();ctx.arc(rx,ry,4.5,0,Math.PI*2);ctx.fillStyle=cl.col+'dd';ctx.fill();
+    }
+    ctx.fillStyle=cl.col;ctx.font='500 10px "DM Sans",system-ui';ctx.textAlign=cl.x>0.55?'right':'left';
+    ctx.fillText(cl.name,cl.x*W+(cl.x>0.55?-34:34),cl.y*200-28);
+  });
+  ctx.fillStyle='#5a5a70';ctx.font='9px system-ui';ctx.textAlign='center';
+  ctx.fillText('t-SNE projection of Food-101 VAE latent space — similar foods cluster together',W/2,196);
+}
+function drawRecon(){
+  const bn=parseInt(document.getElementById('recon-bn')?.value||16);
+  if(document.getElementById('recon-bnv')) document.getElementById('recon-bnv').textContent=bn;
+  const c=document.getElementById('recon-c'); if(!c)return;
+  const ctx=c.getContext('2d'); const W=c.offsetWidth||400;
+  c.width=W*devicePixelRatio;c.height=140*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,W,140);
+  // Original
+  const ox=20,oy=20,os=80;
+  for(let r=0;r<os;r+=4)for(let cc=0;cc<os;cc+=4){
+    const v=(r<os/2?220:40)+Math.random()*30;
+    ctx.fillStyle=`rgb(${Math.round(v*.9)},${Math.round(v*.5)},${Math.round(v*.2)})`;
+    ctx.fillRect(ox+cc,oy+r,4,4);
+  }
+  ctx.fillStyle='#5a5a70';ctx.font='9px system-ui';ctx.textAlign='center';
+  ctx.fillText('Original',ox+os/2,oy+os+14);
+  // Reconstructed (quality degrades with smaller bottleneck)
+  const noise=Math.max(0,(32-bn)/32)*60;
+  const rx=W/2+20,ry=20;
+  for(let r=0;r<os;r+=4)for(let cc=0;cc<os;cc+=4){
+    const v=(r<os/2?220:40)+Math.random()*30+Math.random()*noise-noise/2;
+    ctx.fillStyle=`rgb(${Math.round(Math.min(255,Math.max(0,v*.9)))},${Math.round(Math.min(255,Math.max(0,v*.5)))},${Math.round(Math.min(255,Math.max(0,v*.2)))})`;
+    ctx.fillRect(rx+cc,ry+r,4,4);
+  }
+  const mse=Math.round((32-bn)/32*100);
+  ctx.fillStyle=mse>50?'#ff6b6b':mse>25?'#ffb347':'#00e5a0';
+  ctx.textAlign='center';ctx.fillText(`Reconstructed (MSE loss: ${mse}%)`,rx+os/2,ry+os+14);
+  ctx.fillStyle='#5a5a70';ctx.fillText(`Bottleneck: ${bn} dims → compression ${Math.round(512/bn)}:1`,W/2,ry+os+30);
+}
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+buildPipeline('home-pipeline');
+buildGrid('home-grid','detectFromHome');
+buildGrid('detect-grid','runDetect');
+setTimeout(() => { calcBMI(); }, 200);
+</script>
+</body>
+</html>
